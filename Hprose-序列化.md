@@ -373,3 +373,42 @@ func (w *Writer) WriteValue(v reflect.Value)
 ```
 
 序列化一个 `reflect.Value` 类型的数据。
+
+## Reader
+
+### NewReader 构造函数
+
+```go
+func NewReader(buf []byte, simple bool) (reader *Reader)
+```
+
+`buf` 为反序列化数据的数据。
+
+`simple` 如果为 `true`，则不使用引用方式反序列化，通常在反序列化的数据中不包含引用类型数据时，设置为 `true` 可以加快速度。当包含引用类型数据时，需要设置为 `false`（即默认值），否则会抛出异常。
+
+### Simple 字段
+
+同上上面的 `simple` 参数。
+
+### JSONCompatible 字段
+
+反序列化数据时，如果反序列化的数据为 `interface{}` 的指针，而不是某个具体类型数据的指针，那么将会按照默认类型序列化。下面是 hprose 类型与反序列化默认类型的对应关系表：
+
+hprose 类型 | go 类型
+:----------:|:------------:
+   Integer  |   int
+    Long    | *big.Int
+   Double   |  float64
+   Boolean  |   bool
+  UTF8 char |  string
+    Null    |    nil
+   Empty    |    ""
+  DateTime  |  time.Time
+   Bytes    |   []byte
+   String   |   string
+    GUID    |   string
+    List    | []interface{}
+     Map    | map[interface{}]interface{}
+   Object   | 结构体对象指针
+
+我们会发现 Map 类型的默认映射类型是：`map[interface{}]interface{}`，如果将 `JSONCompatible` 字段设置为 `true`，则 Map 类型的默认映射类型是：`map[string]interface{}`，当你确认你的 Map 数据是 JSON 兼容的，即 map 的 key 一定是 `string` 类型或者可以转换为 `string` 类型的数据时，可以将该字段设置为 `true`。
