@@ -177,3 +177,11 @@ func (w *ByteWriter) Len() int
 ```
 
 返回已写入的数据长度。
+
+### String 方法
+
+```go
+func (w *ByteWriter) String() string
+```
+
+该方法以字符串的形式返回 `ByteWriter` 中的内容，如果 `ByteWriter` 本身是 `nil`，则返回 `"<nil>"`。
