@@ -229,3 +229,60 @@ func (w *Writer) Serialize(v interface{}) *Writer
 ```
 
 序列化数据 `v`。其中 `v` 为任意 hprose 支持的类型。
+
+### WriteBigFloat 方法
+
+```go
+func (w *Writer) WriteBigFloat(bf *big.Float)
+```
+
+序列化一个 `*big.Float` 数据，以浮点数方式序列化。
+
+### WriteBigInt 方法
+
+```go
+func (w *Writer) WriteBigInt(bi *big.Int)
+```
+
+序列化一个 `*big.Int` 数据，以长整数类型序列化。
+
+### WriteBigRat 方法
+
+```go
+func (w *Writer) WriteBigRat(br *big.Rat)
+```
+
+序列化一个 `*big.Rat` 数据，如果该数字为整数，则以长整数类型序列化，否则以字符串类型序列化。
+
+### WriteBool 方法
+
+```go
+func (w *Writer) WriteBool(b bool)
+```
+
+序列化一个 `bool` 类型数据。
+
+### WriteBytes 方法
+
+```go
+func (w *Writer) WriteBytes(bytes []byte)
+```
+
+序列化一个 `[]byte` 类型数据，以二进制串类型数据序列化。
+
+### WriteComplex128 方法
+
+```go
+func (w *Writer) WriteComplex128(c complex128)
+```
+
+序列化一个 `complex128` 类型数据。如果虚部为0，则按照浮点数类型序列化，否则按照包含两个浮点数的元素的数组序列化。
+
+### WriteComplex64 方法
+
+```go
+func (w *Writer) WriteComplex64(c complex64)
+```
+
+序列化一个 `complex64` 类型数据。如果虚部为0，则按照浮点数类型序列化，否则按照包含两个浮点数的元素的数组序列化。
+
