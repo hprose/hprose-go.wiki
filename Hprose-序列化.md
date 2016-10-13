@@ -127,3 +127,11 @@ func (r *ByteReader) Unread(n int)
 ```
 
 将读取指针向前移动 `n` 个字节，进行该操作之后，你可以重新读取之前读过的数据。该方法可以被安全的连续或非连续的多次调用。如果移动的字节数多于已经读取的字节数，则读取指针将移动到开始位置，而不会出错。
+
+### UnreadByte 方法
+
+```go
+func (r *ByteReader) UnreadByte() error
+```
+
+该方法将读取指针向前移动 1 个字节。该方法签名中包含 `error` 返回值，仅仅是为了兼容 `bytes.Buffer`, `bytes.Reader`, `strings.Reader`，`bufio.Reader` 这几个结构体上的 `UnreadByte` 方法的签名，但是该方法的返回值永远为 `nil`。所以该方法可以被安全的连续或非连续的多次调用。如果读取指针已经移动到了开始位置，调用该方法则什么都不做，而不会出错。
