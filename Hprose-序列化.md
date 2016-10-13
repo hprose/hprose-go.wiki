@@ -316,5 +316,60 @@ func (w *Writer) WriteList(lst *list.List)
 func (w *Writer) WriteNil()
 ```
 
-序列化一个 `nil` 值。按照 hprose 的 null 类型序列化。
+序列化一个 `nil` 值。按照 hprose 的 Null 类型序列化。
 
+### WriteSlice 方法
+
+```go
+func (w *Writer) WriteSlice(slice []reflect.Value)
+```
+
+序列化一个 `[]reflect.Value` 类型的数据，按照 hprose 的数组列表类型序列化。
+
+### WriteString 方法
+
+```go
+func (w *Writer) WriteString(str string)
+```
+
+序列化一个 `string` 类型的数据。如果 str 是 UTF8 编码，则按照字符串序列化，否则按照二进制串序列化。
+
+### WriteStringSlice 方法
+
+```go
+func (w *Writer) WriteStringSlice(slice []string)
+```
+
+序列化一个 `[]string` 类型的数据。序列化为 hprose 的数组列表类型。
+
+### WriteTime 方法
+
+```go
+func (w *Writer) WriteTime(t *time.Time)
+```
+
+序列化一个 `*time.Time` 类型的数据。按照 hprose 的日期，时间或者日期时间类型序列化。
+
+### WriteTuple 方法
+
+```go
+func (w *Writer) WriteTuple(tuple ...interface{})
+```
+
+将多个数据按照 hprose 的数组列表类型序列化。
+
+### WriteUint 方法
+
+```go
+func (w *Writer) WriteUint(i uint64)
+```
+
+序列化一个无符号整数 `i`。如果 `i` 范围在 `int32` 范围内，则按照整数类型序列化，否则按照长整数类型序列化。
+
+### WriteValue 方法
+
+```go
+func (w *Writer) WriteValue(v reflect.Value)
+```
+
+序列化一个 `reflect.Value` 类型的数据。
