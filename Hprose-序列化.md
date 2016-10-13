@@ -71,3 +71,27 @@ io 包中定义了下面几个结构体：
 | +-----------------------------------------------------+ |
 +---------------------------------------------------------+
 ```
+
+其中 `ByteReader` 和 `ByteWriter` 是用于对字节序列的读写，它本身跟 hprose 序列化无关，可以单独作为字节序列读写的工具来用，因为是读写分离的，所以性能上要比 `bytes` 包下面的那几个用于对字节序列化读写的结构体高效一点点，但是功能也少一些。
+
+`RawReader` 用于读取 hprose 的原始数据，用户通常不需要使用该结构体。
+
+`Writer` 和 `Reader` 用于对数据进行 hprose 的细粒度序列化和反序列化操作。
+
+## ByteReader
+
+### NewByteReader 构造函数
+
+```go
+func NewByteReader(buf []byte) (reader *ByteReader)
+```
+
+参数是用于读取的字节切片。
+
+### Init 方法
+
+```go
+func (r *ByteReader) Init(buf []byte)
+```
+
+在使用 `ByteReader` 对象时，我们可以通过 `NewByteReader(nil)` 来创建一个空的 `ByteReader` 对象，后面再通过 `Init` 方法来初始化这个对象。也可以在通过 `Init` 方法来重新初始化读取的数据，以便复用 `ByteReader` 对象。
