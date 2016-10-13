@@ -416,3 +416,20 @@ hprose 类型 | go 类型
    Object   | 结构体对象指针
 
 我们会发现 Map 类型的默认映射类型是：`map[interface{}]interface{}`，如果将 `JSONCompatible` 字段设置为 `true`，则 Map 类型的默认映射类型是：`map[string]interface{}`，当你确认你的 Map 数据是 JSON 兼容的，即 map 的 key 一定是 `string` 类型或者可以转换为 `string` 类型的数据时，可以将该字段设置为 `true`。
+
+### CheckTag 方法
+
+```go
+func (r *Reader) CheckTag(expectTag byte) (tag byte)
+```
+
+检查当前位置的字节是否为 `expectTag`，如果是返回该 `tag` 字节，否则 panic。
+
+### CheckTags 方法
+
+```go
+func (r *Reader) CheckTags(expectTags []byte) (tag byte)
+```
+
+检查当前位置的字节是否为 `expectTags` 之一，如果是返回该 `tag` 字节，否则 panic。
+
