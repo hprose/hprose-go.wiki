@@ -184,4 +184,4 @@ func (w *ByteWriter) Len() int
 func (w *ByteWriter) String() string
 ```
 
-该方法以字符串的形式返回 `ByteWriter` 中的内容，如果 `ByteWriter` 本身是 `nil`，则返回 `"<nil>"`。
+该方法以字符串的形式返回 `w` 中的内容，如果 `w` 本身是 `nil`，则返回 `"<nil>"`。
