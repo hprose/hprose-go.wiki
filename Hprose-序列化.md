@@ -153,3 +153,27 @@ func (w *ByteWriter) Bytes() []byte
 ```
 
 返回 `ByteWriter` 已写入的字节切片，该返回值与 `ByteWriter` 对象的数据是共享的，对返回值的修改会影响 `ByteWriter` 本身的值。
+
+### Clear 方法
+
+```go
+func (w *ByteWriter) Clear()
+```
+
+清空已写入的数据。
+
+### Grow 方法
+
+```go
+func (w *ByteWriter) Grow(n int)
+```
+
+当你已知需要写入的数据量很大，但是在后面的写入操作中却需要多次执行小块或单个字节的写入时，主动调用 `Grow` 方法来扩展 `BYteWriter` 的容量会让后面的写入速度加快。
+
+### Len 方法
+
+```go
+func (w *ByteWriter) Len() int
+```
+
+返回已写入的数据长度。
