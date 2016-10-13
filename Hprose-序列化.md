@@ -214,6 +214,10 @@ func NewWriter(simple bool, buf ...byte) (w *Writer)
 
 `buf` 为初始写入的数据。
 
+### Simple 字段
+
+同上面的 `simple` 参数。
+
 ### Reset 方法
 
 ```go
@@ -388,7 +392,7 @@ func NewReader(buf []byte, simple bool) (reader *Reader)
 
 ### Simple 字段
 
-同上上面的 `simple` 参数。
+同上面的 `simple` 参数。
 
 ### JSONCompatible 字段
 
