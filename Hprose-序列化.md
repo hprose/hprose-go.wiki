@@ -276,7 +276,7 @@ func (w *Writer) WriteBytes(bytes []byte)
 func (w *Writer) WriteComplex128(c complex128)
 ```
 
-序列化一个 `complex128` 类型数据。如果虚部为0，则按照浮点数类型序列化，否则按照包含两个浮点数的元素的数组序列化。
+序列化一个 `complex128` 类型数据。如果虚部为 `0`，则按照浮点数类型序列化，否则按照包含两个浮点数的元素的数组序列化。
 
 ### WriteComplex64 方法
 
@@ -284,5 +284,37 @@ func (w *Writer) WriteComplex128(c complex128)
 func (w *Writer) WriteComplex64(c complex64)
 ```
 
-序列化一个 `complex64` 类型数据。如果虚部为0，则按照浮点数类型序列化，否则按照包含两个浮点数的元素的数组序列化。
+序列化一个 `complex64` 类型数据。如果虚部为 `0`，则按照浮点数类型序列化，否则按照包含两个浮点数的元素的数组序列化。
+
+### WriteFloat 方法
+
+```go
+func (w *Writer) WriteFloat(f float64, bitSize int)
+```
+
+序列化一个浮点数。如果 `f` 原本是 `float32`，`bitSize` 的值为 `32`，否则 `bitSize` 的值为 `64`。
+
+### WriteInt 方法
+
+```go
+func (w *Writer) WriteInt(i int64)
+```
+
+序列化一个整数 `i`。如果 `i` 在 `int32` 的范围内，则按照 hprose 的整数类型序列化，否则按照 hprose 的长整数类型序列化。
+
+### WriteList 方法
+
+```go
+func (w *Writer) WriteList(lst *list.List)
+```
+
+序列化一个 `*list.List` 类型的数据。按照 hprose 的数组列表类型序列化。
+
+### WriteNil 方法
+
+```go
+func (w *Writer) WriteNil()
+```
+
+序列化一个 `nil` 值。按照 hprose 的 null 类型序列化。
 
