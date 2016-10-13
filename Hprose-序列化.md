@@ -202,5 +202,30 @@ func (r *ByteReader) UnreadByte() error
 
 该方法将读取指针向前移动 1 个字节。该方法签名中包含 `error` 返回值，仅仅是为了兼容 `bytes.Buffer`, `bytes.Reader`, `strings.Reader`，`bufio.Reader` 这几个结构体上的 `UnreadByte` 方法的签名，但是该方法的返回值永远为 `nil`。所以该方法可以被安全的连续或非连续的多次调用。如果读取指针已经移动到了开始位置，调用该方法将什么都不做，而不会出错。
 
+## Writer
 
+### NewWriter 构造函数
 
+```go
+func NewWriter(simple bool, buf ...byte) (w *Writer)
+```
+
+`simple` 如果为 `true`，则不使用引用方式序列化，通常在序列化的数据中不包含引用类型数据时，设置为 `true` 可以加快速度。当包含引用类型数据时，需要设置为 `false`（即默认值），尤其是当引用数据中包括递归数据时，如果不使用引用方式，会陷入死循环导致堆栈溢出的错误。
+
+`buf` 为初始写入的数据。
+
+### Reset 方法
+
+```go
+func (w *Writer) Reset()
+```
+
+将序列化的引用计数器重置。
+
+### Serialize 方法
+
+```go
+func (w *Writer) Serialize(v interface{}) *Writer
+```
+
+序列化数据 `v`。其中 `v` 为任意 hprose 支持的类型。
