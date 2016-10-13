@@ -135,3 +135,21 @@ func (r *ByteReader) UnreadByte() error
 ```
 
 该方法将读取指针向前移动 1 个字节。该方法签名中包含 `error` 返回值，仅仅是为了兼容 `bytes.Buffer`, `bytes.Reader`, `strings.Reader`，`bufio.Reader` 这几个结构体上的 `UnreadByte` 方法的签名，但是该方法的返回值永远为 `nil`。所以该方法可以被安全的连续或非连续的多次调用。如果读取指针已经移动到了开始位置，调用该方法将什么都不做，而不会出错。
+
+## ByteWriter
+
+### NewByteWriter 构造函数
+
+```go
+func NewByteWriter(buf []byte) (w *ByteWriter)
+```
+
+参数是用于写入的字节切片，可以为 `nil`。
+
+### Bytes 方法
+
+```go
+func (w *ByteWriter) Bytes() []byte
+```
+
+返回 `ByteWriter` 已写入的字节切片，该返回值与 `ByteWriter` 对象的数据是共享的，对返回值的修改会影响 `ByteWriter` 本身的值。
