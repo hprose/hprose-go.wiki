@@ -441,7 +441,7 @@ func (r *Reader) ReadBigIntWithoutTag() *big.Int
 
 从 'r' 中反序列化一个 `*big.Int` 类型的数据。该方法假设序列化标记已被读取，并且其值为 `TagLong`。
 
-如果反序列化过程中发生错误，则会抛出异常。
+如果反序列化过程中发生错误，则 panic。
 
 ### ReadBool 方法
 
@@ -451,4 +451,4 @@ func (r *Reader) ReadBool() bool
 
 从 `r` 中反序列化一个 `bool` 值。
 
-如果反序列化过程中发生错误，则会抛出异常。
+如果反序列化过程中发生错误，则 panic。
