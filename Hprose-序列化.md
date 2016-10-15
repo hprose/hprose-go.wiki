@@ -439,7 +439,7 @@ func (r *Reader) CheckTags(expectTags []byte) (tag byte)
 func (r *Reader) ReadBigIntWithoutTag() *big.Int
 ```
 
-从 'r' 中反序列化一个 `*big.Int` 类型的数据。该方法假设序列化标记已被读取，并且其值为 `TagLong`。
+从 `r` 的当前位置读取数据并反序列化为一个 `*big.Int` 类型的数据。该方法假设序列化标记已被读取，并且其值为 `TagLong`。
 
 如果反序列化过程中发生错误，则 panic。
 
@@ -449,7 +449,7 @@ func (r *Reader) ReadBigIntWithoutTag() *big.Int
 func (r *Reader) ReadBool() bool
 ```
 
-从 `r` 中反序列化一个 `bool` 值。
+从 `r` 的当前位置读取数据并反序列化为一个 `bool` 值。
 
 如果反序列化过程中发生错误，则 panic。
 
@@ -459,6 +459,16 @@ func (r *Reader) ReadBool() bool
 func (r *Reader) ReadBytesWithoutTag() (b []byte)
 ```
 
-从当前数据流中反序列化一个 `[]byte` 结果并返回。该方法假设序列化标记已被读取，并且其值为 TagBytes。
+从 `r` 的当前位置读取数据并反序列化为 `[]byte` 结果并返回。该方法假设序列化标记已被读取，并且其值为 TagBytes。
+
+如果反序列化过程中发生错误，则 panic。
+
+### ReadComplex128 方法
+
+```go
+func (r *Reader) ReadComplex128() complex128
+```
+
+从 `r` 的当前位置读取数据并反序列化为一个 `complex128` 值。
 
 如果反序列化过程中发生错误，则 panic。
