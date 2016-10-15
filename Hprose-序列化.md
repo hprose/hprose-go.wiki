@@ -433,3 +433,22 @@ func (r *Reader) CheckTags(expectTags []byte) (tag byte)
 
 检查当前位置的字节是否为 `expectTags` 之一，如果是返回该 `tag` 字节，否则 panic。
 
+### ReadBigIntWithoutTag 方法
+
+```go
+func (r *Reader) ReadBigIntWithoutTag() *big.Int
+```
+
+从 'r' 中反序列化一个 `*big.Int` 类型的数据。该方法假设序列化标记已被读取，并且其值为 `TagLong`。
+
+如果反序列化过程中发生错误，则会抛出异常。
+
+### ReadBool 方法
+
+```go
+func (r *Reader) ReadBool() bool
+```
+
+从 `r` 中反序列化一个 `bool` 值。
+
+如果反序列化过程中发生错误，则会抛出异常。
