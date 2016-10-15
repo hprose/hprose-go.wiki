@@ -472,3 +472,83 @@ func (r *Reader) ReadComplex128() complex128
 从 `r` 的当前位置读取数据并反序列化为一个 `complex128` 值。
 
 如果反序列化过程中发生错误，则 panic。
+
+### ReadComplex64 方法
+
+```go
+func (r *Reader) ReadComplex64() complex64
+```
+
+从 `r` 的当前位置读取数据并反序列化为一个 `complex64` 值。
+
+如果反序列化过程中发生错误，则 panic。
+
+### ReadCount 方法
+
+```go
+func (r *Reader) ReadCount() int
+```
+
+从 `r` 的当前位置读取数组，slice，map 或者结构体字段的数量。该方法假设序列化标记已被读取。该方法主要用于 `RPC` 实现，用户通常不需要直接使用该方法。
+
+如果反序列化过程中发生错误，则 panic。
+
+### ReadDateTimeWithoutTag 方法
+
+```go
+func (r *Reader) ReadDateTimeWithoutTag() (dt time.Time)
+```
+
+从 `r` 的当前位置读取数据并反序列化为一个 `time.Time` 值。该方法假设序列化标记已被读取，并且其值为 `TagDate`。
+
+如果反序列化过程中发生错误，则 panic。
+
+### ReadFloat32 方法
+
+```go
+func (r *Reader) ReadFloat32() float32
+```
+
+从 `r` 的当前位置读取数据并反序列化为一个 `float32` 值。
+
+如果反序列化过程中发生错误，则 panic。
+
+### ReadFloat64 方法
+
+```go
+func (r *Reader) ReadFloat64() float64
+```
+
+从 `r` 的当前位置读取数据并反序列化为一个 `float64` 值。
+
+如果反序列化过程中发生错误，则 panic。
+
+### ReadInt 方法
+
+```go
+func (r *Reader) ReadInt() int64
+```
+
+从 `r` 的当前位置读取数据并反序列化为一个 `int64` 值。
+
+如果反序列化过程中发生错误，则 panic。
+
+### ReadIntWithoutTag 方法
+
+```go
+func (r *Reader) ReadIntWithoutTag() int
+```
+
+从 `r` 的当前位置读取数据并反序列化为一个 `int` 值。该方法假设序列化标记已被读取，并且其值为 `TagInteger`。
+
+如果反序列化过程中发生错误，则 panic。
+
+### ReadSlice 方法
+
+```go
+func (r *Reader) ReadSlice(v []reflect.Value)
+```
+
+从 `r` 的当前位置读取数据并反序列化到 `v` 中。该方法假设序列化标记已被读取，并且其值为 `TagList`，且元素个数也已被读取，并且等于 `v` 的长度，反序列化时，每个元素按照 `v` 中每个元素的类型进行反序列化。该方法用于 `RPC` 实现，用户通常不需要使用该方法。
+
+如果反序列化过程中发生错误，则 panic。
