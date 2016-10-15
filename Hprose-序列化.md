@@ -640,3 +640,38 @@ func (r *Reader) Unserialize(p interface{})
 从 `r` 的当前位置读取数据并反序列化结果到 `p` 中，`p` 是一个指向结果的指针。
 
 如果反序列化过程中发生错误，则 panic。
+
+# 函数
+
+## Serialize
+
+```go
+func Serialize(v interface{}, simple bool) []byte
+```
+
+将 `v` 序列化为字节切片。`simple` 参数的含义与 `Writer` 结构体的序列化的 `simple` 参数相同。
+
+## Unserialize
+
+```go
+func Unserialize(b []byte, p interface{}, simple bool)
+```
+
+将字节切片数据 `b` 反序列化到 `p` 所指向的变量中，`p` 是一个指向反序列化变量的指针。`simple` 参数的含义与 `Reader` 结构体的序列化的 `simple` 参数相同。
+
+## Marshal
+
+```go
+func Marshal(v interface{}) []byte
+```
+
+相当于 `Serialize(v, true)`。
+
+## Unmarshal
+
+```go
+func Unmarshal(b []byte, p interface{})
+```
+
+相当于 `Unmarshal(b, p, true)`。
+
