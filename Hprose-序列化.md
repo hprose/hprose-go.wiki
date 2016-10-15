@@ -552,3 +552,91 @@ func (r *Reader) ReadSlice(v []reflect.Value)
 从 `r` 的当前位置读取数据并反序列化到 `v` 中。该方法假设序列化标记已被读取，并且其值为 `TagList`，且元素个数也已被读取，并且等于 `v` 的长度，反序列化时，每个元素按照 `v` 中每个元素的类型进行反序列化。该方法用于 `RPC` 实现，用户通常不需要使用该方法。
 
 如果反序列化过程中发生错误，则 panic。
+
+### ReadSliceWithoutTag 方法
+
+```go
+func (r *Reader) ReadSliceWithoutTag() []reflect.Value
+```
+
+从 `r` 的当前位置读取数据并反序列化为一个 `[]reflect.Value` 类型的数据。该方法假设序列化标记已被读取，并且其值为 `TagList`。
+
+如果反序列化过程中发生错误，则 panic。
+
+### ReadString 方法
+
+```go
+func (r *Reader) ReadString() (str string)
+```
+
+从 `r` 的当前位置读取数据并反序列化为一个 `string` 类型的数据。
+
+如果反序列化过程中发生错误，则 panic。
+
+### ReadStringWithoutTag 方法
+
+```go
+func (r *Reader) ReadStringWithoutTag() (str string)
+```
+
+从 `r` 的当前位置读取数据并反序列化为一个 `string` 类型的数据。该方法假设序列化标记已被读取，并且其值为 `TagString`。
+
+如果反序列化过程中发生错误，则 panic。
+
+### ReadTime 方法
+
+```go
+func (r *Reader) ReadTime() (dt time.Time)
+```
+
+从 `r` 的当前位置读取数据并反序列化为一个 `time.Time` 类型的数据。
+
+如果反序列化过程中发生错误，则 panic。
+
+### ReadTimeWithoutTag 方法
+
+```go
+func (r *Reader) ReadTimeWithoutTag() (t time.Time)
+```
+
+从 `r` 的当前位置读取数据并反序列化为一个 `time.Time` 类型的数据。该方法假设序列化标记已被读取，并且其值为 `TagTime`。
+
+如果反序列化过程中发生错误，则 panic。
+
+### ReadUint 方法
+
+```go
+func (r *Reader) ReadUint() uint64
+```
+
+从 `r` 的当前位置读取数据并反序列化为一个 `uint64` 类型的数据。
+
+如果反序列化过程中发生错误，则 panic。
+
+### ReadValue 方法
+
+```go
+func (r *Reader) ReadValue(v reflect.Value)
+```
+
+从 `r` 的当前位置读取数据并反序列化到参数 `v` 中。反序列化的数据类型跟 `v` 中所包含的类型一致。
+
+如果反序列化过程中发生错误，则 panic。
+
+### Reset 方法
+
+```go
+func (r *Reader) Reset()
+```
+
+将反序列化的引用计数器重置。
+
+### Unserialize 方法
+
+```go
+func (r *Reader) Unserialize(p interface{})
+```
+
+从 `r` 的当前位置读取数据并反序列化结果到 `p` 中，`p` 是一个指向结果的指针。
+
+如果反序列化过程中发生错误，则 panic。
