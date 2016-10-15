@@ -452,3 +452,13 @@ func (r *Reader) ReadBool() bool
 从 `r` 中反序列化一个 `bool` 值。
 
 如果反序列化过程中发生错误，则 panic。
+
+### ReadBytesWithoutTag 方法
+
+```go
+func (r *Reader) ReadBytesWithoutTag() (b []byte)
+```
+
+从当前数据流中反序列化一个 `[]byte` 结果并返回。该方法假设序列化标记已被读取，并且其值为 TagBytes。
+
+如果反序列化过程中发生错误，则 panic。
