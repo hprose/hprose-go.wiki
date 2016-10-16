@@ -705,7 +705,7 @@ func RegisterSliceEncoder(s interface{}, encoder func(*Writer, interface{}))
 
 用户不需要为上述 slice 类型注册自定义编码器。
 
-对于没有提供快速编码器的类型，hprose 采用反射的方式进行序列化。如果用户想要加快某个复杂的 slice 类型的序列化，可以使用该函数来注册自己的快速编码器，编码器实现很简单，下面来看一个例子：
+对于没有提供快速编码器的类型，hprose 采用反射的方式进行序列化。如果用户想要加快某个复杂的 slice 类型的序列化，可以使用该函数来注册自定义编码器，下面来看一个例子：
 
 ```go
 package main
