@@ -779,3 +779,5 @@ func mySliceEncoder(w *io.Writer, v interface{}) {
 ```
 
 并不会加快序列化速度，反而会比默认方式更慢。所以，在自定义编码器时，最好测试一下注册前后的性能对比。
+
+`RegisterSliceEncoder` 函数的第一个参数是编码器所要序列化的数据类型的一个实例。
