@@ -675,3 +675,107 @@ func Unmarshal(b []byte, p interface{})
 
 相当于 `Unmarshal(b, p, true)`。
 
+## RegisterSliceEncoder
+
+```go
+func RegisterSliceEncoder(s interface{}, encoder func(*Writer, interface{}))
+```
+
+该方法用于注册一个 slice 编码器实现对 slice 的快速的 hprose 序列化。hprose 对如下 slice 类型已经提供了内置的快速编码器：
+
+* []bool
+* []int
+* []int8
+* []int16
+* []int32
+* []int64
+* []uint
+* []uint8
+* []uint16
+* []uint32
+* []uint64
+* []uintptr
+* []float32
+* []float64
+* []complex64
+* []complex128
+* []string
+* [][]byte
+* []interface{}
+
+用户不需要为上述 slice 类型注册自定义编码器。
+
+对于没有提供快速编码器的类型，hprose 采用反射的方式进行序列化。如果用户想要加快某个复杂的 slice 类型的序列化，可以使用该函数来注册自己的快速编码器，编码器实现很简单，下面来看一个例子：
+
+```go
+package main
+
+import (
+	"fmt"
+	"time"
+
+	"github.com/hprose/hprose-golang/io"
+	"github.com/hprose/hprose-golang/util"
+)
+
+func mySliceEncoder(w *io.Writer, v interface{}) {
+	slice := v.([]map[string]interface{})
+	var buf [20]byte
+	for i := range slice {
+		w.WriteByte(io.TagMap)
+		w.Write(util.GetIntBytes(buf[:], int64(len(slice[i]))))
+		w.WriteByte(io.TagOpenbrace)
+		for key, val := range slice[i] {
+			w.WriteString(key)
+			w.Serialize(val)
+		}
+		w.WriteByte(io.TagClosebrace)
+	}
+}
+
+func main() {
+	slice := make([]map[string]interface{}, 10)
+	for i := 0; i < 10; i++ {
+		slice[i] = make(map[string]interface{})
+		slice[i]["id"] = i
+	}
+
+	start := time.Now()
+	for i := 0; i < 500000; i++ {
+		io.Marshal(slice)
+	}
+	stop := time.Now()
+	fmt.Println((stop.UnixNano() - start.UnixNano()) / 1000000)
+
+	io.RegisterSliceEncoder(([]map[string]interface{})(nil), mySliceEncoder)
+
+	start = time.Now()
+	for i := 0; i < 500000; i++ {
+		io.Marshal(slice)
+	}
+	stop = time.Now()
+	fmt.Println((stop.UnixNano() - start.UnixNano()) / 1000000)
+}
+```
+
+该程序运行结果为：
+
+>
+```
+844
+664
+```
+>
+
+我们看到，实现快速编码器之后，效率提高了大约 20% 左右。当然实现快速编码器需要了解 hprose 的编码规范。如果上面的编码器只是实现为：
+
+```go
+func mySliceEncoder(w *io.Writer, v interface{}) {
+	slice := v.([]map[string]interface{})
+	for i := range slice {
+		w.Serialize(slice[i])
+	}
+}
+```
+
+并不会加快序列化速度，反而会比默认方式更慢。所以，在自定义编码器时，最好测试一下注册前后的性能对比。
