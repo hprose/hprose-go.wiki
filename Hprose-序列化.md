@@ -681,7 +681,7 @@ func Unmarshal(b []byte, p interface{})
 func RegisterSliceEncoder(s interface{}, encoder func(*Writer, interface{}))
 ```
 
-该方法用于注册一个 slice 编码器实现对 slice 的快速的 hprose 序列化。hprose 对如下 slice 类型已经提供了内置的快速编码器：
+该函数用于注册一个 slice 编码器实现对 slice 的快速的 hprose 序列化。hprose 对如下 slice 类型已经提供了内置的快速编码器：
 
 * []bool
 * []int
@@ -733,28 +733,24 @@ func mySliceEncoder(w *io.Writer, v interface{}) {
 	}
 }
 
-func main() {
-	slice := make([]map[string]interface{}, 10)
-	for i := 0; i < 10; i++ {
-		slice[i] = make(map[string]interface{})
-		slice[i]["id"] = i
-	}
-
+func test(slice []map[string]interface{}) {
 	start := time.Now()
 	for i := 0; i < 500000; i++ {
 		io.Marshal(slice)
 	}
 	stop := time.Now()
 	fmt.Println((stop.UnixNano() - start.UnixNano()) / 1000000)
+}
 
-	io.RegisterSliceEncoder(([]map[string]interface{})(nil), mySliceEncoder)
-
-	start = time.Now()
-	for i := 0; i < 500000; i++ {
-		io.Marshal(slice)
+func main() {
+	slice := make([]map[string]interface{}, 10)
+	for i := 0; i < 10; i++ {
+		slice[i] = make(map[string]interface{})
+		slice[i]["id"] = i
 	}
-	stop = time.Now()
-	fmt.Println((stop.UnixNano() - start.UnixNano()) / 1000000)
+	test(slice)
+	io.RegisterSliceEncoder(([]map[string]interface{})(nil), mySliceEncoder)
+	test(slice)
 }
 ```
 
@@ -780,4 +776,78 @@ func mySliceEncoder(w *io.Writer, v interface{}) {
 
 并不会加快序列化速度，反而会比默认方式更慢。所以，在自定义编码器时，最好测试一下注册前后的性能对比。
 
-`RegisterSliceEncoder` 函数的第一个参数是编码器所要序列化的数据类型的一个实例。
+`RegisterSliceEncoder` 函数的第一个参数是编码器所要序列化的数据类型的一个实例。它必须是一个 slice 类型的实例，并且跟后面注册的编码器中所序列化的类型相一致。
+
+## RegisterMapEncoder
+
+```go
+func RegisterMapEncoder(m interface{}, encoder func(*Writer, interface{}))
+```
+
+该函数用于注册一个 map 编码器实现对 map 的快速的 hprose 序列化。hprose 对如下 map 类型已经提供了内置的快速编码器：
+
+* map[string]string
+* map[string]interface{}
+* map[string]int
+* map[int]int
+* map[int]string
+* map[int]interface{}
+* map[interface{}]interface{}
+* map[interface{}]int
+* map[interface{}]string
+
+用户不需要为上述 map 类型注册自定义编码器。
+
+对于没有提供快速编码器的类型，hprose 采用反射的方式进行序列化。如果用户想要加快某个其它 map 类型的序列化，可以使用该函数来注册自定义编码器，下面来看一个例子：
+
+```go
+package main
+
+import (
+	"fmt"
+	"math"
+	"time"
+
+	"github.com/hprose/hprose-golang/io"
+)
+
+func stringFloat64MapEncoder(w *io.Writer, v interface{}) {
+	m := v.(map[string]float64)
+	for key, val := range m {
+		w.WriteString(key)
+		w.WriteFloat(val, 64)
+	}
+}
+
+func test(m map[string]float64) {
+	start := time.Now()
+	for i := 0; i < 500000; i++ {
+		io.Marshal(m)
+	}
+	stop := time.Now()
+	fmt.Println((stop.UnixNano() - start.UnixNano()) / 1000000)
+}
+
+func main() {
+	m := make(map[string]float64)
+	m["e"] = math.E
+	m["pi"] = math.Pi
+	m["ln2"] = math.Ln2
+	test(m)
+	io.RegisterMapEncoder((map[string]float64)(nil), stringFloat64MapEncoder)
+	test(m)
+}
+```
+
+该程序运行结果为：
+
+>
+```
+680
+429
+```
+>
+
+我们看到，实现快速编码器之后，效率提高了大约 35% 左右。
+
+`RegisterMapEncoder` 函数的第一个参数是编码器所要序列化的数据类型的一个实例。它必须是一个 map 类型的实例，并且跟后面注册的编码器中所序列化的类型相一致。
