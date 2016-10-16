@@ -643,7 +643,7 @@ func (r *Reader) Unserialize(p interface{})
 
 # 函数
 
-## Serialize
+## Serialize 函数
 
 ```go
 func Serialize(v interface{}, simple bool) []byte
@@ -651,7 +651,7 @@ func Serialize(v interface{}, simple bool) []byte
 
 将 `v` 序列化为字节切片。`simple` 参数的含义与 `Writer` 结构体的序列化的 `simple` 参数相同。
 
-## Unserialize
+## Unserialize 函数
 
 ```go
 func Unserialize(b []byte, p interface{}, simple bool)
@@ -659,7 +659,7 @@ func Unserialize(b []byte, p interface{}, simple bool)
 
 将字节切片数据 `b` 反序列化到 `p` 所指向的变量中，`p` 是一个指向反序列化变量的指针。`simple` 参数的含义与 `Reader` 结构体的序列化的 `simple` 参数相同。
 
-## Marshal
+## Marshal 函数
 
 ```go
 func Marshal(v interface{}) []byte
@@ -667,7 +667,7 @@ func Marshal(v interface{}) []byte
 
 相当于 `Serialize(v, true)`。
 
-## Unmarshal
+## Unmarshal 函数
 
 ```go
 func Unmarshal(b []byte, p interface{})
@@ -675,7 +675,7 @@ func Unmarshal(b []byte, p interface{})
 
 相当于 `Unmarshal(b, p, true)`。
 
-## RegisterSliceEncoder
+## RegisterSliceEncoder 函数
 
 ```go
 func RegisterSliceEncoder(s interface{}, encoder func(*Writer, interface{}))
@@ -778,7 +778,7 @@ func mySliceEncoder(w *io.Writer, v interface{}) {
 
 `RegisterSliceEncoder` 函数的第一个参数是编码器所要序列化的数据类型的一个实例。它必须是一个 slice 类型的实例，并且跟后面注册的编码器中所序列化的类型相一致。
 
-## RegisterMapEncoder
+## RegisterMapEncoder 函数
 
 ```go
 func RegisterMapEncoder(m interface{}, encoder func(*Writer, interface{}))
@@ -851,3 +851,38 @@ func main() {
 我们看到，实现快速编码器之后，效率提高了大约 35% 左右。
 
 `RegisterMapEncoder` 函数的第一个参数是编码器所要序列化的数据类型的一个实例。它必须是一个 map 类型的实例，并且跟后面注册的编码器中所序列化的类型相一致。
+
+## Register 函数
+
+```go
+func Register(structType reflect.Type, alias string, tag ...string)
+```
+
+该函数用于注册一个可序列化和反序列化的自定义结构体。
+
+第一个参数 `structType` 为注册的结构体类型，它也可以是结构体指针类型。
+
+第二个参数 `alias` 为注册的结构体的别名，该名称可以跟结构体类型名称相同，也可以不同。它用于在不同语言的不同定义之间进行类型映射。
+
+第三个参数 `tag` 是可选的（可以是 0 个或 1 个，但不支持多个），它用于指定序列化字段别名的 `tag` 标签名。
+
+假设有如下结构体定义：
+
+```go
+type User struct {
+	Name     string `json:"name"`
+	Age      int    `json:"age"`
+	Password string `json:"-"`
+}
+```
+
+那么可以这样注册：
+
+```go
+func init() {
+	io.Register(reflect.TypeOf(&User{}), "User", "json")
+}
+```
+
+注册之后的 `User` 类型的对象，在序列化时，字段名按照 `json` 标签对应的名称进行序列化，如果 `json` 标签对应的名称为 `"-"`，那么该字段将不会被序列化。另外，私有字段也不会被序列化。当没有指定标签时，字段名会自动按照小写首字母的名称进行序列化。
+
