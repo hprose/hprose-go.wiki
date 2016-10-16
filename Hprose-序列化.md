@@ -886,3 +886,26 @@ func init() {
 
 注册之后的 `User` 类型的对象，在序列化时，字段名按照 `json` 标签对应的名称进行序列化，如果 `json` 标签对应的名称为 `"-"`，那么该字段将不会被序列化。另外，私有字段也不会被序列化。当没有指定标签时，字段名会自动按照小写首字母的名称进行序列化。
 
+## GetStructType 函数
+
+```go
+func GetStructType(alias string) (structType reflect.Type)
+```
+
+获取用 `Register` 函数注册的类型。
+
+## GetAlias 函数
+
+```go
+func GetAlias(structType reflect.Type) string
+```
+
+获取用 `Register` 函数注册的类型对应的别名。
+
+## GetTag 函数
+
+```go
+func GetTag(structType reflect.Type) string
+```
+
+获取用 `Register` 函数注册的类型对应的标记。
