@@ -166,7 +166,7 @@ func main() {
 
 这个跟 HTTP 服务器的创建很类似，而且这个 WebSocket 的 hprose 服务器，同时也是一个 HTTP 的 hprose 服务器，它可以同时接受 HTTP 和 WebSocket 的 hprose 客户端请求。
 
-## 服务的启动与关闭
+## 跟 gin 框架结合
 
 HTTP\HTTPS 和 WebSocket 服务并没有单独实现 Server，而只是实现了 Service，所以，这些服务器的启动与关闭依赖于你所使用的 http 库或框架。上面在创建服务器一节中，我们已经介绍了使用 net/http 和 fasthttp 如何来创建服务器。下面我们再举一个在 gin 框架下面如何发布服务的例子：
 
@@ -194,6 +194,8 @@ func main() {
 ```
 
 WebSocket 服务器跟上面的写法类似，只要把 `rpc.NewHTTPService()` 换成 `rpc.NewWebSocketService()` 就可以了，其它代码都不需要修改。
+
+## Socket 服务器的启动与关闭
 
 下面来介绍一下关于 `TCPServer` 和 `UnixServer` 的启动与关闭。
 
