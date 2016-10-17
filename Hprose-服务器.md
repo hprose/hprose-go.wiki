@@ -114,3 +114,55 @@ func main() {
 ```
 
 当然上面这个使用 `service` 发布服务的代码只是一个最简单的例子，它并不完备，如果你要自己实现一个完备的 TCP 服务器，还需要做好多工作，上面的代码只是为了说明 `service` 跟 `listener` 如何结合。
+
+## 创建 Unix Socket 服务器
+
+```go
+package main
+
+import (
+	"runtime"
+
+	"github.com/hprose/hprose-golang/rpc"
+)
+
+func hello(name string) string {
+	return "Hello " + name + "!"
+}
+
+func main() {
+	runtime.GOMAXPROCS(runtime.NumCPU())
+	server := rpc.NewUnixServer("unix:/tmp/my.sock")
+	server.AddFunction("hello", hello, rpc.Options{})
+	server.Start()
+}
+```
+
+这个跟 TCP 服务很类似，不多作介绍了。关于 `UnixService` 的用法同上面的 `TCPService` 也是类似的，也略过不做介绍了。
+
+## 创建 WebSocket 服务器
+
+```go
+package main
+
+import (
+	"net/http"
+	"runtime"
+
+	"github.com/hprose/hprose-golang/rpc"
+)
+
+func hello(name string) string {
+	return "Hello " + name + "!"
+}
+
+func main() {
+	runtime.GOMAXPROCS(runtime.NumCPU())
+	service := rpc.NewWebSocketService()
+	service.AddFunction("hello", hello, rpc.Options{})
+	http.ListenAndServe(":8080", service)
+}
+```
+
+这个跟 HTTP 服务器的创建很类似，而且这个 WebSocket 的 hprose 服务器，同时也是一个 HTTP 的 hprose 服务器，它可以同时接受 HTTP 和 WebSocket 的 hprose 客户端请求。
+
