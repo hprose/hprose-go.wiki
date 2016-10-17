@@ -166,3 +166,58 @@ func main() {
 
 这个跟 HTTP 服务器的创建很类似，而且这个 WebSocket 的 hprose 服务器，同时也是一个 HTTP 的 hprose 服务器，它可以同时接受 HTTP 和 WebSocket 的 hprose 客户端请求。
 
+## 服务的启动与关闭
+
+HTTP\HTTPS 和 WebSocket 服务并没有单独实现 Server，而只是实现了 Service，所以，这些服务器的启动与关闭依赖于你所使用的 http 库或框架。上面在创建服务器一节中，我们已经介绍了使用 net/http 和 fasthttp 如何来创建服务器。下面我们再举一个在 gin 框架下面如何发布服务的例子：
+
+```go
+package main
+
+import (
+	"github.com/hprose/hprose-golang/rpc"
+	"gopkg.in/gin-gonic/gin.v1"
+)
+
+func hello(name string) string {
+	return "Hello " + name + "!"
+}
+
+func main() {
+	service := rpc.NewHTTPService()
+	service.AddFunction("hello", hello, rpc.Options{})
+	router := gin.Default()
+	router.Any("/hello", func(c *gin.Context) {
+		service.ServeHTTP(c.Writer, c.Request)
+	})
+	router.Run(":8080")
+}
+```
+
+WebSocket 服务器跟上面的写法类似，只要把 `rpc.NewHTTPService()` 换成 `rpc.NewWebSocketService()` 就可以了，其它代码都不需要修改。
+
+下面来介绍一下关于 `TCPServer` 和 `UnixServer` 的启动与关闭。
+
+### Start 和 Handle 方法区别
+
+`TCPServer` 和 `UnixServer` 都包含 `Start` 和 `Handle` 两个方法，它俩的功能很接近，都是用于启动服务。区别是：
+
+`Handle` 启动服务是非阻塞的，`Handle` 启动服务后，代码会继续执行。
+
+而 `Start` 启动服务之后会阻塞不再向下执行。`Start` 启动之后，会监听以下的系统信号：
+
+* `syscall.SIGHUP`
+* `syscall.SIGQUIT`
+* `syscall.SIGTERM`
+* `syscall.SIGINT`
+* `syscall.SIGKILL`
+
+当收到 `syscall.SIGHUP` 信号时，服务会重启。当收到其它几个信号时，服务会关闭。
+
+## Stop 和 Close 方法的区别
+
+`Stop` 对应 `Start` 方法，`Close` 对应 `Handle` 方法。即，`Stop` 方法实际上是发送一个 `syscall.SIGQUIT` 信号给 `Start` 启动的服务器以结束服务，对于直接使用 `Handle` 方法启动的服务，`Stop` 方法无效。使用 `Close` 方法可以关闭使用 `Handle` 方法启动的服务。
+
+## Restart 方法
+
+`Restart` 这个也是用于重启使用 `Start` 方法启动的服务的，对于直接使用 `Handle` 方法启动的服务无效。
+
