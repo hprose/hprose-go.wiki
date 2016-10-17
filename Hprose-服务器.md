@@ -28,7 +28,7 @@ Server 部分的实现是很简单的，如果开发者希望把 hprose 服务�
 
 # 创建服务器
 
-# 创建 http 服务器
+## 创建 http 服务器
 
 ```go
 package main
@@ -52,7 +52,7 @@ func main() {
 }
 ```
 
-# 创建 fasthttp 服务器
+## 创建 fasthttp 服务器
 
 ```go
 package main
@@ -76,6 +76,41 @@ func main() {
 }
 ```
 
-对比上面两个服务，我们发现服务函数（方法）的编写和发布上是没有区别的，区别只在于创建服务器所使用的构造方法和启动服务器所使用的库。
+对比上面两个服务，我们发现服务函数（方法）的编写和发布上是没有区别的，区别只在于创建服务器所使用的构造函数和启动服务器所使用的库。
 
 上面的例子发布的是单个的函数，实际上不仅仅可以发布单个的函数，还可以同时发布多个函数，多个方法，多个结构体对象等等，后面我们会详细介绍这些。这里以发布 `hello` 函数为例，目的是为了突出创建服务器这个重点。
+
+## 创建 TCP 服务器
+
+```go
+package main
+
+import (
+	"runtime"
+
+	"github.com/hprose/hprose-golang/rpc"
+)
+
+func hello(name string) string {
+	return "Hello " + name + "!"
+}
+
+func main() {
+	runtime.GOMAXPROCS(runtime.NumCPU())
+	server := rpc.NewTCPServer("tcp4://0.0.0.0:4321/")
+	server.AddFunction("hello", hello, rpc.Options{})
+	server.Start()
+}
+```
+
+同样服务编写和发布没有区别，区别只在于构造函数和服务的启动。在这里我们创建 TCP 服务器时，使用的是 `TCPServer` 而不是 `TCPService`，这可以省去自己创建监听 TCP 服务器的麻烦，但是如果你愿意自己来做这部分也可以，使用 `TCPService` 就可以了。例如：
+
+```go
+	service := rpc.NewTCPService()
+	service.AddFunction("hello", hello, rpc.Options{})
+	addr, _ := net.ResolveTCPAddr("tcp", ":4321")
+	listener, _ := net.ListenTCP("tcp", addr)
+	service.ServeTCP(listener)
+```
+
+当然上面这个使用 `service` 发布服务的代码只是一个最简单的例子，它并不完备，如果你要自己实现一个完备的 TCP 服务器，还需要做好多工作，上面的代码只是为了说明 `service` 跟 `listener` 如何结合。
