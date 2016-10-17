@@ -221,6 +221,32 @@ func main() {
 
 WebSocket 服务器跟上面的写法类似，只要把 `rpc.NewHTTPService()` 换成 `rpc.NewWebSocketService()` 就可以了，其它代码都不需要修改。
 
+## 跟 iris 框架结合
+
+```go
+package main
+
+import (
+	"github.com/hprose/hprose-golang/rpc"
+	"github.com/kataras/iris"
+)
+
+func hello(name string) string {
+	return "Hello " + name + "!"
+}
+
+func main() {
+	service := rpc.NewFastHTTPService()
+	service.AddFunction("hello", hello, rpc.Options{})
+	iris.Any("/hello", func(c *iris.Context) {
+		service.ServeFastHTTP(c.RequestCtx)
+	})
+	iris.Listen(":8080")
+}
+```
+
+跟 gin 和 echo 不同，iris 是基于 fasthttp 的，所以这里创建的是 `FastHTTPService`。
+
 ## Socket 服务器的启动与关闭
 
 下面来介绍一下关于 `TCPServer` 和 `UnixServer` 的启动与关闭。
