@@ -20,7 +20,7 @@ hprose 的服务器端的实现，分为 `Service` 和 `Server` 两部分。
 
 hprose 没有为 HTTP/HTTPS 和 WebSocket 服务提供 Server 实现，只提供了 Service 实现。
 
-因为使用 Service 可以更方便、更灵活的跟已有的库和框架结合，例如：net/http、fasthttp、gin、echo2、iris 等。这些库和框架都提供了丰富的中间件，在这种情况下，只需要把 Service 作为这些库和框架的中间件来使用就可以了，在这种情况下，我们就不需要使用 Server 了。
+因为使用 Service 可以更方便、更灵活的跟已有的库和框架结合，例如：net/http、fasthttp、gin、echo、iris 等。这些库和框架都提供了丰富的中间件，在这种情况下，只需要把 Service 作为这些库和框架的中间件来使用就可以了，在这种情况下，我们就不需要使用 Server 了。
 
 对于 TCP 和 UnixSocket 服务，hprose 提供了一个默认的 Server 实现。当开发者没有什么特殊需求，只是希望启动一个独立的 hprose 服务器时，那使用 Server 就是一个最方便的选择了。
 
@@ -195,6 +195,32 @@ func main() {
 
 WebSocket 服务器跟上面的写法类似，只要把 `rpc.NewHTTPService()` 换成 `rpc.NewWebSocketService()` 就可以了，其它代码都不需要修改。
 
+## 跟 echo 框架结合
+
+```go
+package main
+
+import (
+	"github.com/hprose/hprose-golang/rpc"
+	"github.com/labstack/echo"
+	"github.com/labstack/echo/engine/standard"
+)
+
+func hello(name string) string {
+	return "Hello " + name + "!"
+}
+
+func main() {
+	service := rpc.NewHTTPService()
+	service.AddFunction("hello", hello, rpc.Options{})
+	e := echo.New()
+	e.Any("/hello", standard.WrapHandler(service))
+	e.Run(standard.New(":8080"))
+}
+```
+
+WebSocket 服务器跟上面的写法类似，只要把 `rpc.NewHTTPService()` 换成 `rpc.NewWebSocketService()` 就可以了，其它代码都不需要修改。
+
 ## Socket 服务器的启动与关闭
 
 下面来介绍一下关于 `TCPServer` 和 `UnixServer` 的启动与关闭。
@@ -215,11 +241,11 @@ WebSocket 服务器跟上面的写法类似，只要把 `rpc.NewHTTPService()` �
 
 当收到 `syscall.SIGHUP` 信号时，服务会重启。当收到其它几个信号时，服务会关闭。
 
-## Stop 和 Close 方法的区别
+### Stop 和 Close 方法的区别
 
 `Stop` 对应 `Start` 方法，`Close` 对应 `Handle` 方法。即，`Stop` 方法实际上是发送一个 `syscall.SIGQUIT` 信号给 `Start` 启动的服务器以结束服务，对于直接使用 `Handle` 方法启动的服务，`Stop` 方法无效。使用 `Close` 方法可以关闭使用 `Handle` 方法启动的服务。
 
-## Restart 方法
+### Restart 方法
 
 `Restart` 这个也是用于重启使用 `Start` 方法启动的服务的，对于直接使用 `Handle` 方法启动的服务无效。
 
