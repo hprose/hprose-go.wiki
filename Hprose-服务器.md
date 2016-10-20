@@ -559,3 +559,5 @@ Fa9{u#s8"MethodC1"s8"MethodC2"s17"FooField_MethodA1"s17"BarField_MethodA1"s17"Ba
 >
 
 好了，现在 `BarField_FuncB` 也被发布了。
+
+在上面关于 `AddInstanceMethods` 和 `AddAllMethods` 例子中，我们发布的方法既没有参数也没有结果，这仅仅是为了举例方便，而不是说 hprose 只能发布这样的方法，实际上 hprose 可以发布的方法，对参数个数没有限制，对返回值个数也没有限制。甚至连可变参数的方法都支持。
