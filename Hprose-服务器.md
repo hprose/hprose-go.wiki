@@ -414,3 +414,65 @@ func (service *baseService) AddAllMethods(obj interface{}, options Options) Serv
 
 下面我们来举例说明 `AddInstanceMethods` 和 `AddAllMethods` 具体使用方法和区别。
 
+假设我们已经定义了一下数据结构：
+
+```go
+// Foo ...
+type Foo struct{}
+
+// MethodA1 ...
+func (Foo) MethodA1() {}
+
+// MethodA2 ...
+func (*Foo) MethodA2() {}
+
+// Bar ...
+type Bar struct {
+	Foo
+	FuncB func()
+}
+
+// MethodB1 ...
+func (Bar) MethodB1() {}
+
+// MethodB2 ...
+func (*Bar) MethodB2() {}
+
+// Foobar ...
+type Foobar struct {
+	FooField Foo
+	BarField Bar
+}
+
+// MethodC1 ...
+func (Foobar) MethodC1() {}
+
+// MethodC2 ...
+func (*Foobar) MethodC2() {}
+```
+
+现在我们用 http 方式来发布：
+
+```go
+func main() {
+	service := rpc.NewHTTPService()
+	service.AddInstanceMethods(Foobar{}, rpc.Options{})
+	http.ListenAndServe(":8080", service)
+}
+```
+
+现在我们打开浏览器，输入：
+
+    http://127.0.0.1:8080/
+
+我们会看到一下输出：
+
+>
+```
+Fa2{u#s8"MethodC1"}z
+```
+>
+
+这个输出中，`u#` 是一个特殊的函数，它是 hprose 2.0 默认发布的一个函数，该函数的作用是生成一个唯一的标示，客户端在推送时，可以通过它来获取客户端的唯一标示。这里我们略微一提，后面再推送一章再对其详解。我们在这里只要知道它跟我们发布的方法没有关系就可以了。
+
+我们从上面的输出中可以看出，我们的代码只发布了方法 `MethodC1` 这个方法。
