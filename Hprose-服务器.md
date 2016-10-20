@@ -410,3 +410,7 @@ func (service *baseService) AddInstanceMethods(obj interface{}, options Options)
 func (service *baseService) AddAllMethods(obj interface{}, options Options) Service
 ```
 
+该方法不但会发布 `obj` 上的所有可导出的方法和函数字段。而且会发布 `obj` 所有字段上的方法和函数字段，对于非匿名字段，还会自动添加名空间。
+
+下面我们来举例说明 `AddInstanceMethods` 和 `AddAllMethods` 具体使用方法和区别。
+
