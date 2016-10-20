@@ -418,7 +418,7 @@ func (service *baseService) AddAllMethods(obj interface{}, options Options) Serv
 
 ```go
 // Foo ...
-type Foo struct{}
+type Foo int
 
 // MethodA1 ...
 func (Foo) MethodA1() {}
@@ -441,14 +441,8 @@ func (*Bar) MethodB2() {}
 // Foobar ...
 type Foobar struct {
 	FooField Foo
-	BarField Bar
+	BarField *Bar
 }
-
-// MethodC1 ...
-func (Foobar) MethodC1() {}
-
-// MethodC2 ...
-func (*Foobar) MethodC2() {}
 ```
 
 现在我们用 http 方式来发布：
@@ -476,3 +470,92 @@ Fa2{u#s8"MethodC1"}z
 这个输出中，`u#` 是一个特殊的函数，它是 hprose 2.0 默认发布的一个函数，该函数的作用是生成一个唯一的标示，客户端在推送时，可以通过它来获取客户端的唯一标示。这里我们略微一提，后面再推送一章再对其详解。我们在这里只要知道它跟我们发布的方法没有关系就可以了。
 
 我们从上面的输出中可以看出，我们的代码只发布了方法 `MethodC1` 这个方法。
+
+稍微改一下：
+
+```go
+func main() {
+	service := rpc.NewHTTPService()
+	service.AddInstanceMethods(&Foobar{}, rpc.Options{})
+	http.ListenAndServe(":8080", service)
+}
+```
+
+再重新执行该服务器。打开浏览器，我们会看到内容变成下面这样：
+
+>
+```
+Fa3{u#s8"MethodC1"s8"MethodC2"}z
+```
+>
+
+也就是说，定义在指针上的方法，只有使用指针对象才能发布，而定义在值上的方法，使用指针或值对象都可以发布。
+
+我们再来看一下 `AddAllMethods` 是怎么发布的：
+
+```go
+func main() {
+	service := rpc.NewHTTPService()
+	service.AddAllMethods(&Foobar{}, rpc.Options{})
+	http.ListenAndServe(":8080", service)
+}
+```
+
+现在我们会看到内容变成下面这样：
+
+>
+```
+Fa4{u#s8"MethodC1"s8"MethodC2"s17"FooField_MethodA1"}z
+```
+>
+
+`FooField_MethodA1` 方法也被发布了，但是 `FooField_MethodA2` 和 `BarField` 上面的方法都没有发布。原因是，`FooField` 是一个值字段，所以 `FooField_MethodA2` 不会被发布。而 `BarField` 这个指针字段并没有初始化，所以也不会被发布。
+
+那我们再来改一下：
+
+```go
+func main() {
+	service := rpc.NewHTTPService()
+	service.AddAllMethods(&Foobar{BarField:&Bar{}}, rpc.Options{})
+	http.ListenAndServe(":8080", service)
+}
+```
+
+现在浏览器输出变成了下面这样：
+
+>
+```
+Fa8{u#s8"MethodC1"s8"MethodC2"s17"FooField_MethodA1"s17"BarField_MethodA1"s17"BarField_MethodA2"s17"BarField_MethodB1"s17"BarField_MethodB2"}z
+```
+>
+
+在这里，`MethodC1`、`MethodC2` 被发布没有疑问。
+
+`FooField_MethodA1` 和 `BarField_MethodA1` 分别来自字段 `FooField` 和 `BarField`，后一个还是通过匿名自动 “继承” 自 `Foo` 的方法。`AddAllMethods` 自动把字段名作为名空间将它们区别开了。
+
+而 `BarField` 字段现在是一个已经初始化了的指针字段，所以定义在它指针和值上的方法都发布了，包括从匿名字段继承来的方法也发布了。
+
+前面我们还说过除了方法，函数字段也会被发布，我们在 `Bar` 结构体上定义了 `FuncB` 这个函数字段，为何这个函数字段没有被发布呢？
+
+原因是在发布之前，它没有被赋值，如果函数字段的值为 `nil` 则这个函数字段不会被发布。我们把上面的程序稍微修改一下，再来看一下是不是这样：
+
+```go
+func main() {
+	service := rpc.NewHTTPService()
+	foobar := &Foobar{}
+	foobar.BarField = new(Bar)
+	foobar.BarField.FuncB = func() {}
+	service.AddAllMethods(foobar, rpc.Options{})
+	http.ListenAndServe(":8080", service)
+}
+```
+
+现在输出变成了这样：
+
+>
+```
+Fa9{u#s8"MethodC1"s8"MethodC2"s17"FooField_MethodA1"s17"BarField_MethodA1"s17"BarField_MethodA2"s17"BarField_MethodB1"s17"BarField_MethodB2"s14"BarField_FuncB"}z
+```
+>
+
+好了，现在 `BarField_FuncB` 也被发布了。
