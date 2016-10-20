@@ -602,6 +602,7 @@ func newHproseProxy() *HproseProxy {
 // MissingMethod ...
 func (proxy *HproseProxy) MissingMethod(name string, args []reflect.Value, context rpc.Context) []reflect.Value {
 	result, err := proxy.client.Invoke(name, args, &rpc.InvokeSettings{
+		Mode:        rpc.Raw,
 		ResultTypes: []reflect.Type{reflect.TypeOf((*interface{})(nil)).Elem()},
 	})
 	if err != nil {
@@ -612,7 +613,7 @@ func (proxy *HproseProxy) MissingMethod(name string, args []reflect.Value, conte
 
 func main() {
 	service := rpc.NewHTTPService()
-	service.AddMissingMethod(newHproseProxy().MissingMethod, rpc.Options{})
+	service.AddMissingMethod(newHproseProxy().MissingMethod, rpc.Options{Mode: rpc.Raw})
 	http.ListenAndServe(":8080", service)
 }
 ```
@@ -626,3 +627,5 @@ Fa2{u#u*}z
 >
 
 其中 `u*` 表示的就是这个 `MissingMethod`。现在如果调用 `hello` 方法，我们就会得到 `http://www.hprose.com/example/` 这个服务地址提供的 `hello` 方法的返回值了。
+
+在 `MissingMethod` 里面的进行 Invoke 调用时，我们设置了调用模式是 `Raw`，这样 `MissingMethod` 的返回值就是远程服务的原始未解析数据，省去了反序列化的过程，而我们发布的 MissingMethod 设置了调用模式是 `Raw`，这样就可以直接把 `MissingMethod` 的结果传递给客户端，省去了序列化过程。所以使用这种方式来实现 hprose 代理会更加高效。
