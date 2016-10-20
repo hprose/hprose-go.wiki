@@ -357,3 +357,34 @@ func (service *baseService) AddFunction(name string, function interface{}, optio
 #### JSONCompatible 字段
 
 该字段为 `true` 时，map 类型的默认映射类型改为 `map[string]interface{}`，否则默认映射类型为 `map[interface{}]interface{}`，当你确认你的 map 数据是 JSON 兼容的，即 map 的 key 一定是 `string` 类型或者可以转换为 `string` 类型的数据时，可以将该字段设置为 `true`。
+
+## AddFunctions 方法
+
+```go
+func (service *baseService) AddFunctions(names []string, functions []interface{}, options Options) Service
+```
+
+该方法用于发布一组相同选项的函数或已绑定方法。
+
+`names` 是发布的函数名列表。`functions` 是发布的函数列表。这两个列表中的函数名和函数是一一对应的，所以长度必须相等。
+
+## AddMethod 方法
+
+```go
+func (service *baseService) AddMethod(name string, obj interface{}, options Options, alias ...string) Service
+```
+
+该方法用于发布一个对象上的方法。
+
+`name` 为对象上的方法名（注意大小写一定要跟对象上定义的方法名大小写相同，如果对象类型的定义在不同的包中，则方法必须是可导出方法），`obj` 是持有发布方法的对象。`options` 含义同上。`alias` 是远程调用使用的方法名（可以为 0 个或 1 个），如果跟 `name` 一致（大小写有区别无所谓），可以省略。
+
+## AddMethods 方法
+
+```go
+func (service *baseService) AddMethods(names []string, obj interface{}, options Options, aliases ...[]string) Service
+```
+
+该方法用于发布一个对象上的多个方法。
+
+该方法同上面的 `AddMethod` 方法类似，但它可以发布多个方法。`names` 是方法名列表，`aliases` 是远程调用的函数名列表，可以省略。在不省略的情况下，需要一一对应，长度相等。
+
