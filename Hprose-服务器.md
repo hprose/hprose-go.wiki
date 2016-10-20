@@ -353,3 +353,7 @@ func (service *baseService) AddFunction(name string, function interface{}, optio
 #### NameSpace 字段
 
 该字段用于设置发布方法的名称空间，它会被加在函数（方法）名前面，并且用下划线（`_`）作为分隔。客户端可以直接以 `NameSpace_MethodName` 方式调用，但是对于不同语言的客户端还支持使用类似 `NameSpace.MethodName`、`NameSpace->MethodName` 的方式调用。`NameSpace` 的值本身也可以使用下划线（`_`）分隔主次名空间。
+
+#### JSONCompatible 字段
+
+该字段为 `true` 时，map 类型的默认映射类型改为 `map[string]interface{}`，否则默认映射类型为 `map[interface{}]interface{}`，当你确认你的 map 数据是 JSON 兼容的，即 map 的 key 一定是 `string` 类型或者可以转换为 `string` 类型的数据时，可以将该字段设置为 `true`。
