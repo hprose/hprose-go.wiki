@@ -388,3 +388,25 @@ func (service *baseService) AddMethods(names []string, obj interface{}, options 
 
 该方法同上面的 `AddMethod` 方法类似，但它可以发布多个方法。`names` 是方法名列表，`aliases` 是远程调用的函数名列表，可以省略。在不省略的情况下，需要一一对应，长度相等。
 
+## AddInstanceMethods 方法
+
+```go
+func (service *baseService) AddInstanceMethods(obj interface{}, options Options) Service
+```
+
+跟上面几个方便相比，这是一个比较常用的用于发布服务的方法。
+
+它会发布 `obj` 上的所有可导出的方法和函数字段，但是如果 `obj` 是一个结构体对象，对于其匿名字段上继承的方法和函数字段并不会发布。
+
+那如果我先连继承的方法一起导出该怎么办呢？有两种方法：
+
+第一种是，对于 `obj` 和它上面的匿名字段分别调用 `AddInstanceMethods` 方法进行发布，或者调用 `AddFunction`、`AddMethod`、`AddFunctions`、`AddMethods` 来一个一个或一组一组的发布。这种方法比较繁琐。
+
+第二种方法是使用下面的 `AddAllMethods` 方法，它可以让你一步到位。
+
+## AddAllMethods 方法
+
+```go
+func (service *baseService) AddAllMethods(obj interface{}, options Options) Service
+```
+
