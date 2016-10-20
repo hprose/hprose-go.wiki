@@ -561,3 +561,68 @@ Fa9{u#s8"MethodC1"s8"MethodC2"s17"FooField_MethodA1"s17"BarField_MethodA1"s17"Ba
 好了，现在 `BarField_FuncB` 也被发布了。
 
 在上面关于 `AddInstanceMethods` 和 `AddAllMethods` 例子中，我们发布的方法既没有参数也没有结果，这仅仅是为了举例方便，而不是说 hprose 只能发布这样的方法，实际上 hprose 可以发布的方法，对参数个数没有限制，对返回值个数也没有限制。甚至连可变参数的方法都支持。
+
+## AddMissingMethod 方法
+
+```go
+type MissingMethod func(name string, args []reflect.Value, context Context) (result []reflect.Value)
+
+func (service *baseService) AddMissingMethod(method MissingMethod, options Options) Service
+```
+
+该方法用于发布一个用于处理客户端调用缺失服务的函数。缺失服务是指服务器端并没有明确发布的远程函数/方法。例如：
+
+在服务器端没有发布 hello 函数时，在默认情况下，客户端调用该函数，服务器端会返回 `'Can't find this function hello().' 这样一个错误。
+
+但是如果服务器端通过本方法发布了一个用于处理客户端调用缺失服务的 `method`，则服务器端会返回这个 `method` 函数（方法）的返回值。
+
+该方法还可以用于做 hprose 的代理服务器，例如：
+
+```go
+package main
+
+import (
+	"net/http"
+	"reflect"
+
+	"github.com/hprose/hprose-golang/rpc"
+)
+
+// HproseProxy ...
+type HproseProxy struct {
+	client rpc.Client
+}
+
+func newHproseProxy() *HproseProxy {
+	proxy := new(HproseProxy)
+	proxy.client = rpc.NewClient("http://www.hprose.com/example/")
+	return proxy
+}
+
+// MissingMethod ...
+func (proxy *HproseProxy) MissingMethod(name string, args []reflect.Value, context rpc.Context) []reflect.Value {
+	result, err := proxy.client.Invoke(name, args, &rpc.InvokeSettings{
+		ResultTypes: []reflect.Type{reflect.TypeOf((*interface{})(nil)).Elem()},
+	})
+	if err != nil {
+		panic(err)
+	}
+	return result
+}
+
+func main() {
+	service := rpc.NewHTTPService()
+	service.AddMissingMethod(newHproseProxy().MissingMethod, rpc.Options{})
+	http.ListenAndServe(":8080", service)
+}
+```
+
+运行改程序，用浏览器打开服务地址，我们会看到：
+
+>
+```
+Fa2{u#u*}z
+```
+>
+
+其中 `u*` 表示的就是这个 `MissingMethod`。现在如果调用 `hello` 方法，我们就会得到 `http://www.hprose.com/example/` 这个服务地址提供的 `hello` 方法的返回值了。
