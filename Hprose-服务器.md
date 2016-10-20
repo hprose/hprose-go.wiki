@@ -352,4 +352,4 @@ func (service *baseService) AddFunction(name string, function interface{}, optio
 
 #### NameSpace 字段
 
-该字段用于设置发布方法的名称空间，它会被加在函数（方法）名前面，并且用 `_` 作为分隔。客户端可以直接以 `NameSpace_MethodName` 方式调用，但是对于不同语言的客户端还支持使用类似 `NameSpace.MethodName`、`NameSpace->MethodName` 的方式调用。`NameSpace` 的值本身也可以使用 `_` 分隔主次名空间。
+该字段用于设置发布方法的名称空间，它会被加在函数（方法）名前面，并且用下划线（`_`）作为分隔。客户端可以直接以 `NameSpace_MethodName` 方式调用，但是对于不同语言的客户端还支持使用类似 `NameSpace.MethodName`、`NameSpace->MethodName` 的方式调用。`NameSpace` 的值本身也可以使用下划线（`_`）分隔主次名空间。
