@@ -212,3 +212,23 @@ Invoke(string, []reflect.Value, *InvokeSettings) ([]reflect.Value, error)
 因为使用该方法进行远程调用时，远程方法参数和返回结果都是 `reflect.Value` 类型的 slice，使用较为麻烦，所以，通常不会直接使用该方法进行远程调用。
 
 该方法的使用方式在 [Hprose 服务器 AddMissingMethod 方法](../Hprose-服务器#addmissingmethod-方法)一节有详细介绍，这里就不在单独举例了。
+
+## 通过 Go 方法异步调用
+
+```go
+Go(string, []reflect.Value, Callback, *InvokeSettings)
+```
+
+其中 `Callback` 定义如下：
+
+```go
+type Callback func([]reflect.Value, error)
+```
+
+`Callback` 的第一个参数是返回的结果，第二个参数是返回的错误。它们跟 `Invoke` 方法的两个输出参数相对应。该方法通常也很少会被使用。
+
+## 使用 UseService 方法生成远程服务代理对象
+
+所以上面的介绍的两种调用方法，可以实现同步调用和异步调用，但是使用起来较为复杂，所以通常不会直接被使用。
+
+下面将要介绍的方法是最常用的，而且也很方便、灵活、直观。
