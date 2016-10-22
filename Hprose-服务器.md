@@ -781,3 +781,23 @@ func main() {
 ```
 
 在这里，调用的方法名是忽略大小写区别的，我们都用小写的方式也可以成功调用。对于参数的字段和结果中的结构体字段，首字母要改为小写。除了这两点需要注意之外，其它的内容直接参考 [hprose-js](https://github.com/hprose/hprose-js/wiki) 的文档就可以。
+
+## Remove 方法
+
+```go
+func (service *baseService) Remove(name string) Service
+```
+
+将发布的方法删除。注意这里的 `name` 参数是指客户端调用的方法名（包括名空间部分）。例如如果要删除下面这个方法：
+
+```go
+server.AddFunction("hello", hi, rpc.Options{NameSpace: "Test"})
+```
+
+需要使用：
+
+```go
+server.Remove("test_hello")
+```
+
+来删除，注意这里不区分大小写。
