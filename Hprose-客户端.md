@@ -364,4 +364,6 @@ func NewMyService(client rpc.Client) (myService *MyService) {
     myService.User.Delete(1)
 ```
 
-当调用上面这个方法是，其实调用的是 `User_Delete` 这个远程方法。
+当调用上面这个方法时，其实调用的是 `User_Delete` 这个远程方法。
+
+上面这个嵌套结构体只有一层，实际上你还可以定义更复杂的多层嵌套，这里就不再举例说明了。
