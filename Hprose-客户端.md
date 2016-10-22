@@ -62,3 +62,65 @@ func NewClient(uri ...string) Client
 ```
 
 使用 fasthttp 客户端会比使用 net/http 快很多。
+
+## 客户端事件
+
+客户端事件通过 `SetEvent` 方法进行设置。
+
+客户端事件有两个，它们分别定义为：
+
+```go
+type onErrorEvent interface {
+	OnError(name string, err error)
+}
+
+type onFailswitchEvent interface {
+	OnFailswitch(Client)
+}
+```
+
+因为 go 语言不需要显式实现接口的特点，所以这两个事件本身被设置为私有接口。但这并不影响你去实现它，这两个事件可以单独实现，也可以一起实现。通过 `SetEvent` 方法进行设置时，设置的事件对象中应该包含所有你希望实现的事件。
+
+### `OnError` 事件
+
+在客户端异步调用发生了错误，但是回调函数中的最后一个参数不是 `error` 类型参数时，该事件会被触发。当异步调用的回调函数本身发生了 panic 时，该事件也会被触发。
+
+### `OnFailswitch` 事件
+
+如果调用的 `Failswitch` 设置为 `true`，当在调用中出现网络错误，进行服务器切换时，该事件会被触发。
+
+## 客户端方法
+
+### URI 方法
+
+```go
+func (client *baseClient) URI() string 
+```
+
+返回当前客户端使用的服务器地址。
+
+### SetURI 方法
+
+```go
+func (client *baseClient) SetURI(uri string)
+```
+
+设置当前客户端使用的服务器地址。如果你想要设置多个服务器地址，请使用 `SetURIList` 方法代替该方法。
+
+### URIList 方法
+
+```go
+func (client *baseClient) URIList() []string
+```
+
+返回当前客户端可使用的服务器地址列表。
+
+### SetURIList 方法
+
+```go
+func (client *baseClient) SetURIList(uriList []string)
+```
+
+设置当前客户端可使用的服务器地址列表，请注意，设置的服务器地址列表会重新随机排序，所以 `uriList` 参数中服务器地址列表的顺序跟使用 `URIList` 得到的服务器地址列表的顺序并不一致。
+
+即使是同一个列表，在使用 `SetURIList` 设置后，使用 `URIList` 得到的服务器地址列表顺序也不相同。但是 `uriList` 参数中的列表顺序并不会被改变。
