@@ -855,12 +855,12 @@ func main() {
 ## Register 函数
 
 ```go
-func Register(structType reflect.Type, alias string, tag ...string)
+func Register(proto interface{}, alias string, tag ...string)
 ```
 
 该函数用于注册一个可序列化和反序列化的自定义结构体。
 
-第一个参数 `structType` 为注册的结构体类型，它也可以是结构体指针类型。
+第一个参数 `proto` 为注册的结构体对象，它也可以是结构体指针。
 
 第二个参数 `alias` 为注册的结构体的别名，该名称可以跟结构体类型名称相同，也可以不同。它用于在不同语言的不同定义之间进行类型映射。
 
@@ -880,7 +880,7 @@ type User struct {
 
 ```go
 func init() {
-	io.Register(reflect.TypeOf(&User{}), "User", "json")
+	io.Register((*User)(nil), "User", "json")
 }
 ```
 
