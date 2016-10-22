@@ -94,7 +94,7 @@ type onFailswitchEvent interface {
 ### URI 方法
 
 ```go
-func (client *baseClient) URI() string 
+URI() string 
 ```
 
 返回当前客户端使用的服务器地址。
@@ -102,7 +102,7 @@ func (client *baseClient) URI() string
 ### SetURI 方法
 
 ```go
-func (client *baseClient) SetURI(uri string)
+SetURI(uri string)
 ```
 
 设置当前客户端使用的服务器地址。如果你想要设置多个服务器地址，请使用 `SetURIList` 方法代替该方法。
@@ -110,7 +110,7 @@ func (client *baseClient) SetURI(uri string)
 ### URIList 方法
 
 ```go
-func (client *baseClient) URIList() []string
+URIList() []string
 ```
 
 返回当前客户端可使用的服务器地址列表。
@@ -118,9 +118,25 @@ func (client *baseClient) URIList() []string
 ### SetURIList 方法
 
 ```go
-func (client *baseClient) SetURIList(uriList []string)
+SetURIList(uriList []string)
 ```
 
 设置当前客户端可使用的服务器地址列表，请注意，设置的服务器地址列表会重新随机排序，所以 `uriList` 参数中服务器地址列表的顺序跟使用 `URIList` 得到的服务器地址列表的顺序并不一致。
 
 即使是同一个列表，在使用 `SetURIList` 设置后，使用 `URIList` 得到的服务器地址列表顺序也不相同。但是 `uriList` 参数中的列表顺序并不会被改变。
+
+### TLSClientConfig 方法
+
+```go
+TLSClientConfig() *tls.Config
+```
+
+返回客户端的 tls 配置。
+
+### SetTLSClientConfig 方法
+
+```go
+SetTLSClientConfig(config *tls.Config) 
+```
+
+设置客户端的 tls 配置。
