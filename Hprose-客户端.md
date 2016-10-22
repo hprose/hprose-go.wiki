@@ -179,4 +179,36 @@ SetTimeout(value time.Duration)
 Failround() int
 ```
 
-当调用中发生服务地址切换时，如果服务列表中所有的服务地址都切换过一遍之后，该属性值会加 1。你可以根据该属性来决定是否更新服务列表。更新服务列表可以使用 SetURIList 方法。
+当调用中发生服务地址切换时，如果服务列表中所有的服务地址都切换过一遍之后，该值会加 `1`。初始值为 `0`。你可以根据该方法返回值来决定是否更新服务列表。更新服务列表可以使用 `SetURIList` 方法，当调用 `SetURIList` 后，该值会被重置为 `0`。
+
+## SetEvent 方法
+
+```go
+SetEvent(ClientEvent)
+```
+
+用于设置客户端事件。
+
+# 远程调用
+
+## 通过 Invoke 方法同步调用
+
+```go
+Invoke(string, []reflect.Value, *InvokeSettings) ([]reflect.Value, error)
+```
+
+`Invoke` 方法有三个输入参数，两个输出参数。
+
+第一个输入参数是远程方法名。
+
+第二个输入参数是远程方法参数。
+
+第三个输入参数是远程调用设置。
+
+第一个输出参数表示返回的结果。
+
+第二个输出参数表示返回的错误。
+
+因为使用该方法进行远程调用时，远程方法参数和返回结果都是 `reflect.Value` 类型的 slice，使用较为麻烦，所以，通常不会直接使用该方法进行远程调用。
+
+该方法的使用方式在 [Hprose 服务器 AddMissingMethod 方法](../Hprose-服务器#addmissingmethod-方法)一节有详细介绍，这里就不在单独举例了。
