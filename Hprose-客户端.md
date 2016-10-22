@@ -240,3 +240,36 @@ type Callback func([]reflect.Value, error)
 所以上面的介绍的两种调用方法，可以实现同步调用和异步调用，但是使用起来较为复杂，所以通常不会直接被使用。
 
 下面将要介绍的方法是最常用的，而且也很方便、灵活、直观。
+
+```go
+UseService(remoteService interface{}, namespace ...string)
+```
+
+`UseService` 方法的第一个参数是一个有效的结构体指针，或者是有效的结构体指针的指针，总之不能为 nil 指针。它所指向的结构体中定义了一系列的函数字段，这些函数字段会被 `UseService` 初始化为具体的远程调用。之后你就可以像调用本地方法一样去调用远程方法了。
+
+`namespace` 参数表示远程服务的名称空间，该参数可以是 0 到 1 个值。当省略时，默认值为空。
+
+例如下面定义一个 `HelloService` 结构体：
+
+```go
+type HelloService struct {
+    Hello func(string) string
+}
+```
+
+然后使用：
+
+```go
+var hello *HelloService
+client.UseService(&hello)
+```
+
+初始 `hello` 对象。
+
+最后就可以使用：
+
+```go
+result := hello.Hello("World")
+```
+
+的方式来直接调用远程的 `Hello` 函数了。
