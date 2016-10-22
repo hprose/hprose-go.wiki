@@ -629,3 +629,155 @@ Fa2{u#u*}z
 其中 `u*` 表示的就是这个 `MissingMethod`。现在如果调用 `hello` 方法，我们就会得到 `http://www.hprose.com/example/` 这个服务地址提供的 `hello` 方法的返回值了。
 
 在 `MissingMethod` 里面的进行 Invoke 调用时，我们设置了调用模式是 `Raw`，这样 `MissingMethod` 的返回值就是远程服务的原始未解析数据，省去了反序列化的过程，而我们发布的 MissingMethod 设置了调用模式是 `Raw`，这样就可以直接把 `MissingMethod` 的结果传递给客户端，省去了序列化过程。所以使用这种方式来实现 hprose 代理会更加高效。
+
+## AddNetRPCMethods 方法
+
+```go
+func (service *baseService) AddNetRPCMethods(rcvr interface{}, options Options) Service
+```
+
+该方法用于发布为 net/rpc 编写的 RPC 服务。只有满足如下标准的方法才会被当做 net/rpc 的远程服务方法，其余方法会被忽略：
+
+* 方法是导出的
+* 方法有两个参数，都是导出类型或内建类型
+* 方法的第二个参数是指针
+* 方法只有一个error接口类型的返回值
+
+事实上，方法必须看起来像这样：
+
+```
+func (t *T) MethodName(argType T1, replyType *T2) error
+```
+
+通过 hprose 发布的 net/rpc 服务并不能用 net/rpc 客户端去调用，但是可以用任何语言的 hprose 客户端去调用（当然也包括 golang 的 hprose 客户端）。
+
+调用时，方法名跟发布的方法名相同，参数只有一个，就是第一个参数，而发布的方法中的第二个参数会被作为返回值返回，服务器和客户端的参数类型不必完全一致，但需要是可相互转换的类型，这里可相互转化的含义要比 go 内置的类型转换范围要广一些，比如数字、`*big.Int` 和数字字符串是可以相互转换的，结构体对象和其指针类型也是可以相互转换的。而发布的方法中的 error 返回值会被作为异常返回（如果返回值为 nil，则没有异常）。
+
+我们下面来看一个具体的例子：
+
+```go
+package main
+
+import (
+	"errors"
+	"net/http"
+
+	"github.com/hprose/hprose-golang/rpc"
+)
+
+type Args struct {
+	A, B int
+}
+
+type Quotient struct {
+	Quo, Rem int
+}
+
+type Arith int
+
+func (t *Arith) Multiply(args *Args, reply *int) error {
+	*reply = args.A * args.B
+	return nil
+}
+
+func (t *Arith) Divide(args *Args, quo *Quotient) error {
+	if args.B == 0 {
+		return errors.New("divide by zero")
+	}
+	quo.Quo = args.A / args.B
+	quo.Rem = args.A % args.B
+	return nil
+}
+
+func main() {
+	service := rpc.NewHTTPService()
+	service.AddNetRPCMethods(new(Arith), rpc.Options{})
+	http.ListenAndServe(":8080", service)
+}
+```
+
+这个例子里面，`main` 函数之前的内容，跟 golang 标准库文档中的 net/rpc 的例子中的内容完全一样。而发布服务则比 net/rpc 里面还要简单一些，而且你可以用任何 hprose 支持的方式来发布。
+
+下面我们再来看一下如何在客户端调用该服务，首先我们来看在 golang 中如何调用：
+
+```go
+package main
+
+import (
+	"fmt"
+	"log"
+
+	"github.com/hprose/hprose-golang/rpc"
+)
+
+type Args struct {
+	A, B int
+}
+
+type Quotient struct {
+	Quo, Rem int
+}
+
+type Stub struct {
+	// Synchronous call
+	Multiply func(args *Args) int
+	// Asynchronous call
+	Divide func(func(*Quotient, error), *Args)
+}
+
+func main() {
+	client := rpc.NewClient("http://127.0.0.1:8080")
+	var stub *Stub
+	client.UseService(&stub)
+	fmt.Println(stub.Multiply(&Args{8, 7}))
+	done := make(chan struct{})
+	stub.Divide(func(result *Quotient, err error) {
+		if err != nil {
+			log.Fatal("arith error:", err)
+		} else {
+			fmt.Println(result.Quo, result.Rem)
+		}
+		done <- struct{}{}
+	}, &Args{8, 7})
+	<-done
+}
+```
+
+在这里 `Multiply` 方法是同步调用，在客户端的定义中，我们会看到跟服务器端定义的方式不同，参数仅仅是服务器端方法的第一个参数，而结果类型是 `int`，这里我们没有定义 `error` 类型的返回值，这样如果调用发生错误，程序会发生 panic，如果你不希望发生 panic，你可以在 `int` 后面再加个 `error` 类型的结果。
+
+`Divide` 是异步调用，第一个参数是回调方法，第二个参数才是传给远程服务的参数。
+
+根据对应关系，我想上面的客户端代码并不难理解，所以这里就不做进一步解释了。
+
+下面我们来看一个用 js 调用上面两个方法的例子：
+
+```html
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>hprose</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="hprose.js"></script>
+  </head>
+  <body>
+    <script type="text/javascript">
+		// The method name is case-insensitive
+		var methods = ['multiply', 'divide'];
+		var client = hprose.Client.create('http://127.0.0.1:8080/', methods);
+		// The first letter of the field name is convert to lowercase.
+		client.multiply({a:8, b:7}).then(function(product) {
+			return client.divide({a:product, b:6});
+		}).then(function(quotient) {
+			// The first letter of the field name is convert to lowercase.
+			console.log(quotient.quo, quotient.rem);
+		}).catch(function(err) {
+			// The returned err is here
+			console.error(err);
+		});
+    </script>
+  </body>
+</html>
+```
+
+在这里，调用的方法名是忽略大小写区别的，我们都用小写的方式也可以成功调用。对于参数的字段和结果中的结构体字段，首字母要改为小写。
