@@ -409,3 +409,55 @@ type InvokeSettings struct {
 
 ### ByRef 字段
 
+该字段表示调用是否为引用参数传递，默认值为 `false`，即不使用引用参数传递。当使用代理对象调用时，它使用 `byref` 标记来定义，例如：
+
+```go
+package main
+
+import (
+	"fmt"
+
+	"github.com/hprose/hprose-golang/rpc"
+)
+
+func swap(a, b *int) {
+	*b, *a = *a, *b
+}
+
+type RO struct {
+	Swap func(a, b *int) error `byref:"true"`
+}
+
+func main() {
+	server := rpc.NewTCPServer("")
+	server.AddFunction("swap", swap)
+	server.Handle()
+	client := rpc.NewClient(server.URI())
+	var ro *RO
+	client.UseService(&ro)
+	a := 1
+	b := 2
+	ro.Swap(&a, &b)
+	fmt.Println(a, b)
+	client.Close()
+	server.Close()
+}
+```
+
+运行该程序，执行结果为：
+
+>
+```
+2 1
+```
+>
+
+如果去掉 `byref` 标记，或者将 `byref` 标记的值设为 `"false"`，结果为
+
+>
+```
+2 1
+```
+>
+
+如果仅仅将 `byref` 标记设置为 `true`，而方法的参数不是指针类型，而是值类型，那么虽然调用会以引用参数传递的方式调用，但是 `a`, `b` 的值并不会被交换。
