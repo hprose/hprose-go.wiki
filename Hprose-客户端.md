@@ -325,7 +325,7 @@ type Order struct {
 	ID          int    `json:"id"`
 	Name        string `json:"name"`
 	OrderNumber string `json:"orderNumber"`
-        Amount      int64  `json:"amount"`
+	Amount      int64  `json:"amount"`
 	User        *User  `json:"user"`
 }
 
