@@ -388,16 +388,24 @@ func NewMyService(client rpc.Client) (myService *MyService) {
 
 前面介绍 `Invoke` 和 `Go` 方法时，它们的最后一个输入参数都是一个 `InvokeSettings` 结构体指针。因为该设置涉及到的内容很多，故而放在此处单独介绍，而且它里面的选项跟使用远程服务代理对象调用方式也有密切的对应关系，我们会在这里一并介绍。
 
-`InvokeSettings` 结构体是一个纯数据结构体，它不包含任何方法，而且只包含下面几个可导出字段：
+`InvokeSettings` 结构体是一个纯数据结构体，它不包含任何方法，它的结构定义如下：
 
-* ByRef          bool
-* Simple         bool
-* Idempotent     bool
-* Failswitch     bool
-* Oneway         bool
-* JSONCompatible bool
-* Retry          int
-* Mode           ResultMode
-* Timeout        time.Duration
-* ResultTypes    []reflect.Type
+```go
+type InvokeSettings struct {
+	ByRef          bool
+	Simple         bool
+	Idempotent     bool
+	Failswitch     bool
+	Oneway         bool
+	JSONCompatible bool
+	Retry          int
+	Mode           ResultMode
+	Timeout        time.Duration
+	ResultTypes    []reflect.Type
+}
+```
+
+我们下面就对该结构体中的几个字段进行详细说明。
+
+### ByRef 字段
 
