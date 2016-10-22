@@ -299,3 +299,69 @@ type HelloService struct {
 
 回调函数的输入参数形式跟同步调用的输出参数形式是相同的，回调函数没有输出参数。
 
+结构体还支持嵌套组合，例如：
+
+```go
+import (
+	"github.com/hprose/hprose-golang/io"
+	"github.com/hprose/hprose-golang/rpc"
+)
+
+type User struct {
+	ID   int    `json:"id"`
+	Name string `json:"name"`
+	Age  int    `json:"age"`
+}
+
+type UserService struct {
+	Add    func(user *User) (id int, error)
+	Delete func(id int) (bool, error)
+	Update func(id int, user *User) (bool, error)
+	Get    func(id int) (*User, error)
+	List   func(page int, count int) ([]*User, error)
+}
+
+type Order struct {
+	ID          int    `json:"id"`
+	Name        string `json:"name"`
+	OrderNumber string `json:"orderNumber"`
+        Amount      int64  `json:"amount"`
+	User        *User  `json:"user"`
+}
+
+type OrderService struct {
+	Add    func(order *Order) (id int, error)
+	Delete func(id int) (bool, error)
+	Update func(id int, order *Order) (bool, error)
+	Get    func(id int) (*Order, error)
+	List   func(page int, count int) ([]*List, error)
+}
+
+type MyService struct {
+	Login func(name string, password string) (bool, error)
+	User UserService
+	Order OrderService
+}
+
+func init() {
+	io.Register((*User)(nil), "User", "json")
+	io.Register((*Order)(nil), "Order", "json")
+}
+
+func NewMyService(client rpc.Client) (myService *MyService) {
+	client.UseService(&myService)
+	return
+}
+```
+
+比如上面这段程序中，`User` 和 `Order` 是两个用于传递数据的结构体，它们在 `init` 函数中被注册。
+
+`UserService` 和 `OrderService` 是两个用于远程服务代理的结构体，`MyService` 也是，但 `MyService` 中还包含了 `UserService` 和 `OrderService` 这两个服务。
+
+那么现在用 `NewMyService` 方法创建的 `myService` 对象上就包含了所有这些服务，嵌套的结构体名称会自动作为名称空间附加在调用的方法名之前，例如：
+
+```go
+    myService.User.Delete(1)
+```
+
+当调用上面这个方法是，其实调用的是 `User_Delete` 这个远程方法。
