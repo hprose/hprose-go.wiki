@@ -306,7 +306,7 @@ hprose 为发布服务提供了多个方法，这些方法可以随意组合，�
 ## AddFunction 方法
 
 ```go
-func (service *baseService) AddFunction(name string, function interface{}, options Options) Service
+AddFunction(name string, function interface{}, options Options) Service
 ```
 
 该方法的用于发布一个函数（命名函数或匿名函数都可以）或者一个已绑定的方法。
@@ -361,7 +361,7 @@ func (service *baseService) AddFunction(name string, function interface{}, optio
 ## AddFunctions 方法
 
 ```go
-func (service *baseService) AddFunctions(names []string, functions []interface{}, options Options) Service
+AddFunctions(names []string, functions []interface{}, options Options) Service
 ```
 
 该方法用于发布一组相同选项的函数或已绑定方法。
@@ -371,7 +371,7 @@ func (service *baseService) AddFunctions(names []string, functions []interface{}
 ## AddMethod 方法
 
 ```go
-func (service *baseService) AddMethod(name string, obj interface{}, options Options, alias ...string) Service
+AddMethod(name string, obj interface{}, options Options, alias ...string) Service
 ```
 
 该方法用于发布一个对象上的方法。
@@ -381,7 +381,7 @@ func (service *baseService) AddMethod(name string, obj interface{}, options Opti
 ## AddMethods 方法
 
 ```go
-func (service *baseService) AddMethods(names []string, obj interface{}, options Options, aliases ...[]string) Service
+AddMethods(names []string, obj interface{}, options Options, aliases ...[]string) Service
 ```
 
 该方法用于发布一个对象上的多个方法。
@@ -391,7 +391,7 @@ func (service *baseService) AddMethods(names []string, obj interface{}, options 
 ## AddInstanceMethods 方法
 
 ```go
-func (service *baseService) AddInstanceMethods(obj interface{}, options Options) Service
+AddInstanceMethods(obj interface{}, options Options) Service
 ```
 
 跟上面几个方便相比，这是一个比较常用的用于发布服务的方法。
@@ -407,7 +407,7 @@ func (service *baseService) AddInstanceMethods(obj interface{}, options Options)
 ## AddAllMethods 方法
 
 ```go
-func (service *baseService) AddAllMethods(obj interface{}, options Options) Service
+AddAllMethods(obj interface{}, options Options) Service
 ```
 
 该方法不但会发布 `obj` 上的所有可导出的方法和函数字段。而且会发布 `obj` 所有字段上的方法和函数字段，对于非匿名字段，还会自动添加名空间。
@@ -566,8 +566,10 @@ Fa9{u#s8"MethodC1"s8"MethodC2"s17"FooField_MethodA1"s17"BarField_MethodA1"s17"Ba
 
 ```go
 type MissingMethod func(name string, args []reflect.Value, context Context) (result []reflect.Value)
+```
 
-func (service *baseService) AddMissingMethod(method MissingMethod, options Options) Service
+```go
+AddMissingMethod(method MissingMethod, options Options) Service
 ```
 
 该方法用于发布一个用于处理客户端调用缺失服务的函数。缺失服务是指服务器端并没有明确发布的远程函数/方法。例如：
@@ -633,7 +635,7 @@ Fa2{u#u*}z
 ## AddNetRPCMethods 方法
 
 ```go
-func (service *baseService) AddNetRPCMethods(rcvr interface{}, options Options) Service
+AddNetRPCMethods(rcvr interface{}, options Options) Service
 ```
 
 该方法用于发布为 net/rpc 编写的 RPC 服务。只有满足如下标准的方法才会被当做 net/rpc 的远程服务方法，其余方法会被忽略：
@@ -785,7 +787,7 @@ func main() {
 ## Remove 方法
 
 ```go
-func (service *baseService) Remove(name string) Service
+Remove(name string) Service
 ```
 
 将发布的方法删除。注意这里的 `name` 参数是指客户端调用的方法名（包括名空间部分）。例如如果要删除下面这个方法：
