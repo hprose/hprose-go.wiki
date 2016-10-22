@@ -273,3 +273,12 @@ result := hello.Hello("World")
 ```
 
 的方式来直接调用远程的 `Hello` 函数了。
+
+上面的 `HelloService` 中，我们的 `Hello` 方法只有一个字符串返回值，在这种情况下，如果调用过程中发生错误，在进行 `Hello` 调用时，将会发生 panic。如果不希望发生 panic，可以像下面这样定义：
+
+```go
+type HelloService struct {
+    Hello func(string) (string, error)
+}
+```
+
