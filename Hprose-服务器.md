@@ -47,7 +47,7 @@ func hello(name string) string {
 func main() {
 	runtime.GOMAXPROCS(runtime.NumCPU())
 	service := rpc.NewHTTPService()
-	service.AddFunction("hello", hello, rpc.Options{})
+	service.AddFunction("hello", hello)
 	http.ListenAndServe(":8080", service)
 }
 ```
@@ -71,7 +71,7 @@ func hello(name string) string {
 func main() {
 	runtime.GOMAXPROCS(runtime.NumCPU())
 	service := rpc.NewFastHTTPService()
-	service.AddFunction("hello", hello, rpc.Options{})
+	service.AddFunction("hello", hello)
 	fasthttp.ListenAndServe(":8080", service.ServeFastHTTP)
 }
 ```
@@ -98,7 +98,7 @@ func hello(name string) string {
 func main() {
 	runtime.GOMAXPROCS(runtime.NumCPU())
 	server := rpc.NewTCPServer("tcp4://0.0.0.0:4321/")
-	server.AddFunction("hello", hello, rpc.Options{})
+	server.AddFunction("hello", hello)
 	server.Start()
 }
 ```
@@ -107,7 +107,7 @@ func main() {
 
 ```go
 	service := rpc.NewTCPService()
-	service.AddFunction("hello", hello, rpc.Options{})
+	service.AddFunction("hello", hello)
 	addr, _ := net.ResolveTCPAddr("tcp", ":4321")
 	listener, _ := net.ListenTCP("tcp", addr)
 	service.ServeTCP(listener)
@@ -133,7 +133,7 @@ func hello(name string) string {
 func main() {
 	runtime.GOMAXPROCS(runtime.NumCPU())
 	server := rpc.NewUnixServer("unix:/tmp/my.sock")
-	server.AddFunction("hello", hello, rpc.Options{})
+	server.AddFunction("hello", hello)
 	server.Start()
 }
 ```
@@ -159,7 +159,7 @@ func hello(name string) string {
 func main() {
 	runtime.GOMAXPROCS(runtime.NumCPU())
 	service := rpc.NewWebSocketService()
-	service.AddFunction("hello", hello, rpc.Options{})
+	service.AddFunction("hello", hello)
 	http.ListenAndServe(":8080", service)
 }
 ```
@@ -184,7 +184,7 @@ func hello(name string) string {
 
 func main() {
 	service := rpc.NewHTTPService()
-	service.AddFunction("hello", hello, rpc.Options{})
+	service.AddFunction("hello", hello)
 	router := gin.Default()
 	router.Any("/hello", func(c *gin.Context) {
 		service.ServeHTTP(c.Writer, c.Request)
@@ -212,7 +212,7 @@ func hello(name string) string {
 
 func main() {
 	service := rpc.NewHTTPService()
-	service.AddFunction("hello", hello, rpc.Options{})
+	service.AddFunction("hello", hello)
 	e := echo.New()
 	e.Any("/hello", standard.WrapHandler(service))
 	e.Run(standard.New(":8080"))
@@ -237,7 +237,7 @@ func hello(name string) string {
 
 func main() {
 	service := rpc.NewFastHTTPService()
-	service.AddFunction("hello", hello, rpc.Options{})
+	service.AddFunction("hello", hello)
 	iris.Any("/hello", func(c *iris.Context) {
 		service.ServeFastHTTP(c.RequestCtx)
 	})
@@ -306,7 +306,7 @@ hprose 为发布服务提供了多个方法，这些方法可以随意组合，�
 ## AddFunction 方法
 
 ```go
-AddFunction(name string, function interface{}, options Options) Service
+AddFunction(name string, function interface{}, option ...Options) Service
 ```
 
 该方法的用于发布一个函数（命名函数或匿名函数都可以）或者一个已绑定的方法。
@@ -315,7 +315,7 @@ AddFunction(name string, function interface{}, options Options) Service
 
 第二个参数是实际函数，它可以是一个函数（命名函数或匿名函数都可以）或者一个已绑定的方法，参数个数不限，返回结果个数不限，但参数和结果都必须是可序列化类型（不可序列化类型包含函数类型、chan 类型以及 unsafe.Pointer 类型），如果返回结果中包含 error 类型的结果，需要是最后一个结果参数。
 
-第三个参数 `options` 是服务发布选项，类型是 `Options`，该类型是一个结构体，一会儿，我们会详细介绍它。
+第三个参数 `option` 是服务发布选项，类型是 `Options`，该类型是一个结构体，它是可选的，最多一个。一会儿，我们会详细介绍它。
 
 该方法的返回值是服务器对象本身，目的是为了可以方便的进行链式调用。
 
@@ -361,7 +361,7 @@ AddFunction(name string, function interface{}, options Options) Service
 ## AddFunctions 方法
 
 ```go
-AddFunctions(names []string, functions []interface{}, options Options) Service
+AddFunctions(names []string, functions []interface{}, option ...Options) Service
 ```
 
 该方法用于发布一组相同选项的函数或已绑定方法。
@@ -371,27 +371,27 @@ AddFunctions(names []string, functions []interface{}, options Options) Service
 ## AddMethod 方法
 
 ```go
-AddMethod(name string, obj interface{}, options Options, alias ...string) Service
+AddMethod(name string, obj interface{}, alias string, option ...Options) Service
 ```
 
 该方法用于发布一个对象上的方法。
 
-`name` 为对象上的方法名（注意大小写一定要跟对象上定义的方法名大小写相同，如果对象类型的定义在不同的包中，则方法必须是可导出方法），`obj` 是持有发布方法的对象。`options` 含义同上。`alias` 是远程调用使用的方法名（可以为 0 个或 1 个），如果跟 `name` 一致（大小写有区别无所谓），可以省略。
+`name` 为对象上的方法名（注意大小写一定要跟对象上定义的方法名大小写相同，如果对象类型的定义在不同的包中，则方法必须是可导出方法），`obj` 是持有发布方法的对象。。`alias` 是远程调用使用的方法名，当其值为 `""` 时，表示跟 `name` 一致，`option` 含义同上，可以省略。
 
 ## AddMethods 方法
 
 ```go
-AddMethods(names []string, obj interface{}, options Options, aliases ...[]string) Service
+AddMethods(names []string, obj interface{}, aliases []string, option ...Options) Service
 ```
 
 该方法用于发布一个对象上的多个方法。
 
-该方法同上面的 `AddMethod` 方法类似，但它可以发布多个方法。`names` 是方法名列表，`aliases` 是远程调用的函数名列表，可以省略。在不省略的情况下，需要一一对应，长度相等。
+该方法同上面的 `AddMethod` 方法类似，但它可以发布多个方法。`names` 是方法名列表，`aliases` 是远程调用的函数名列表，可以为 `nil`，在不为 `nil` 的情况下，需要一一对应，长度相等。
 
 ## AddInstanceMethods 方法
 
 ```go
-AddInstanceMethods(obj interface{}, options Options) Service
+AddInstanceMethods(obj interface{}, option ...Options) Service
 ```
 
 跟上面几个方便相比，这是一个比较常用的用于发布服务的方法。
@@ -407,7 +407,7 @@ AddInstanceMethods(obj interface{}, options Options) Service
 ## AddAllMethods 方法
 
 ```go
-AddAllMethods(obj interface{}, options Options) Service
+AddAllMethods(obj interface{}, option ...Options) Service
 ```
 
 该方法不但会发布 `obj` 上的所有可导出的方法和函数字段。而且会发布 `obj` 所有字段上的方法和函数字段，对于非匿名字段，还会自动添加名空间。
@@ -450,7 +450,7 @@ type Foobar struct {
 ```go
 func main() {
 	service := rpc.NewHTTPService()
-	service.AddInstanceMethods(Foobar{}, rpc.Options{})
+	service.AddInstanceMethods(Foobar{})
 	http.ListenAndServe(":8080", service)
 }
 ```
@@ -476,7 +476,7 @@ Fa2{u#s8"MethodC1"}z
 ```go
 func main() {
 	service := rpc.NewHTTPService()
-	service.AddInstanceMethods(&Foobar{}, rpc.Options{})
+	service.AddInstanceMethods(&Foobar{})
 	http.ListenAndServe(":8080", service)
 }
 ```
@@ -496,7 +496,7 @@ Fa3{u#s8"MethodC1"s8"MethodC2"}z
 ```go
 func main() {
 	service := rpc.NewHTTPService()
-	service.AddAllMethods(&Foobar{}, rpc.Options{})
+	service.AddAllMethods(&Foobar{})
 	http.ListenAndServe(":8080", service)
 }
 ```
@@ -516,7 +516,7 @@ Fa4{u#s8"MethodC1"s8"MethodC2"s17"FooField_MethodA1"}z
 ```go
 func main() {
 	service := rpc.NewHTTPService()
-	service.AddAllMethods(&Foobar{BarField:&Bar{}}, rpc.Options{})
+	service.AddAllMethods(&Foobar{BarField:&Bar{}})
 	http.ListenAndServe(":8080", service)
 }
 ```
@@ -545,7 +545,7 @@ func main() {
 	foobar := &Foobar{}
 	foobar.BarField = new(Bar)
 	foobar.BarField.FuncB = func() {}
-	service.AddAllMethods(foobar, rpc.Options{})
+	service.AddAllMethods(foobar)
 	http.ListenAndServe(":8080", service)
 }
 ```
@@ -569,7 +569,7 @@ type MissingMethod func(name string, args []reflect.Value, context Context) []re
 ```
 
 ```go
-AddMissingMethod(method MissingMethod, options Options) Service
+AddMissingMethod(method MissingMethod, option ...Options) Service
 ```
 
 该方法用于发布一个用于处理客户端调用缺失服务的函数。缺失服务是指服务器端并没有明确发布的远程函数/方法。例如：
@@ -634,7 +634,7 @@ Fa2{u#u*}z
 ## AddNetRPCMethods 方法
 
 ```go
-AddNetRPCMethods(rcvr interface{}, options Options) Service
+AddNetRPCMethods(rcvr interface{}, option ...Options) Service
 ```
 
 该方法用于发布为 net/rpc 编写的 RPC 服务。只有满足如下标准的方法才会被当做 net/rpc 的远程服务方法，其余方法会被忽略：
@@ -692,7 +692,7 @@ func (t *Arith) Divide(args *Args, quo *Quotient) error {
 
 func main() {
 	service := rpc.NewHTTPService()
-	service.AddNetRPCMethods(new(Arith), rpc.Options{})
+	service.AddNetRPCMethods(new(Arith))
 	http.ListenAndServe(":8080", service)
 }
 ```
