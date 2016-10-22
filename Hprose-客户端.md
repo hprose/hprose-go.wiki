@@ -22,9 +22,17 @@ WebSocket 客户端支持跟 ws、wss 绑定的 hprose 服务器通讯。
 
 ```go
 func NewFastHTTPClient(uri ...string) (client *FastHTTPClient)
+```
+```go
 func NewHTTPClient(uri ...string) (client *HTTPClient)
+```
+```go
 func NewTCPClient(uri ...string) (client *TCPClient)
+```
+```go
 func NewUnixClient(uri ...string) (client *UnixClient)
+```
+```go
 func NewWebSocketClient(uri ...string) (client *WebSocketClient)
 ```
 
