@@ -253,7 +253,7 @@ UseService(remoteService interface{}, namespace ...string)
 
 ```go
 type HelloService struct {
-    Hello func(string) string
+	Hello func(string) string
 }
 ```
 
@@ -278,7 +278,24 @@ result := hello.Hello("World")
 
 ```go
 type HelloService struct {
-    Hello func(string) (string, error)
+	Hello func(string) (string, error)
 }
 ```
+
+在一个用于远程调用代理的结构体中，你可以同时定义多个函数字段，甚至可以对同一个远程方法定义多个不同名称的函数字段，例如：
+
+```go
+type HelloService struct {
+	Hello      func(string) (string, error)
+	AsyncHello func(func(string, error), string) `name:"hello"`
+}
+```
+
+上面的 `AysncHello` 函数跟 `Hello` 函数对应的都是同一个远程方法 `hello`，这是通过 `name:"hello"` 这个标记来指定的。
+
+`AsyncHello` 是该方法的异步调用形式（*注意：异步方法的字段名在定义时，并**不**需要用 Async 开头*）。
+
+通过这种方式来定义异步调用时，回调函数必须是函数字段类型的第一个参数。
+
+回调函数的输入参数形式跟同步调用的输出参数形式是相同的，回调函数没有输出参数。
 
