@@ -565,7 +565,7 @@ Fa9{u#s8"MethodC1"s8"MethodC2"s17"FooField_MethodA1"s17"BarField_MethodA1"s17"Ba
 ## AddMissingMethod 方法
 
 ```go
-type MissingMethod func(name string, args []reflect.Value, context Context) (result []reflect.Value)
+type MissingMethod func(name string, args []reflect.Value, context Context) []reflect.Value
 ```
 
 ```go
