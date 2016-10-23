@@ -388,7 +388,7 @@ func NewMyService(client rpc.Client) (myService *MyService) {
 
 前面介绍 `Invoke` 和 `Go` 方法时，它们的最后一个输入参数都是一个 `InvokeSettings` 结构体指针。因为该设置涉及到的内容很多，故而放在此处单独介绍，而且它里面的选项跟使用远程服务代理对象调用方式也有密切的对应关系，我们会在这里一并介绍。
 
-`InvokeSettings` 结构体是一个纯数据结构体，它不包含任何方法，它的结构定义如下：
+`InvokeSettings` 结构体定义如下：
 
 ```go
 type InvokeSettings struct {
@@ -568,3 +568,24 @@ func main() {
 
 需要注意，因为是 `time.Duration` 类型的数据，所以它的单位是纳秒。
 
+### ResultTypes 字段
+
+该字段用来设置返回值的类型，当该值为 `nil` 时，表示没有返回值。因为 go 支持多结果返回，因此可以设置多个返回值类型。最后的错误类型不包含在这个字段中。
+
+该字段默认为 `nil`。当使用代理对象调用时，它直接通过代理对象结构体中函数字段的返回值类型或回调函数的参数类型来定义。
+
+### SetUserData 方法
+
+```go
+func (settings *InvokeSettings) SetUserData(data map[string]interface{})
+```
+
+`InvokeSettings` 结构体指针上还定义了一个 `SetUserData` 方法，它用来设置 `context` 上的 `UserData` 的初始值。当使用代理对象调用时，它使用 `userdata` 标记来定义，`userdata` 的标记值使用 JSON 格式表示。比如：
+
+```go
+type HelloService struct {
+	Hello func(string) (string, error) `simple:"true" userdata:"{\"cache\":true}"`
+}
+```
+
+`userdata` 的设置值是用户自己设置的，它本身没有什么特殊含义，但是用户可以通过它跟 [[Hprose 中间件]]或者 [[Hprose 过滤器]]结合，来实现功能强大的插件。我们在后面介绍 [[Hprose 中间件]]和 [[Hprose 过滤器]]时，会举例介绍它的用法。
