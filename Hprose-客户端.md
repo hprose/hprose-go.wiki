@@ -502,3 +502,54 @@ func main() {
 ```
 
 服务器端在发布服务时也可以设置服务函数（方法）为 `Simple` 模式，服务器端的设置只影响服务的返回结果，客户端的设置只影响客户端发送的参数，所以这两个设置是独立的，客户端和服务器端不必同时设置，但可以同时设置。
+
+### Idempotent 字段
+
+该字段表示调用是否为幂等性调用，幂等性调用表示不论该调用被重复几次，对服务器的影响都是相同的。幂等性调用在因网络原因调用失败时，会自动重试。如果 Failswitch 字段同时被设置为 `true`，并且客户端设置了多个服务地址，在重试时还会自动切换地址。
+
+该字段默认值为 `false`，即表示当前调用是非幂等性调用，出错不进行重试。当使用代理对象调用时，它使用 `idempotent` 标记来定义。
+
+### Failswitch 字段
+
+该字段表示当前调用在因网络原因失败时是否自动切换服务地址。
+
+该字段默认值为 `false`，即表示当出错时不自动切换服务地址。当使用代理对象调用时，它使用 `failswitch` 标记来定义。
+
+### Retry 字段
+
+该字段表示幂等性调用在因网络原因调用失败后的重试次数。只有 Idempotent 字段为 `true` 时，该设置才有作用。
+
+该字段默认值为 0，表示重试次数使用客户端的默认重试次数。当使用代理对象调用时，它使用 `retry` 标记来定义。例如：
+
+```go
+package main
+
+import (
+	"fmt"
+
+	"github.com/hprose/hprose-golang/rpc"
+)
+
+func hello(name string) string {
+	return "Hello " + name + "!"
+}
+
+// Stub is ...
+type Stub struct {
+	Hello func(string) (string, error) `simple:"true" idempotent:"true" retry:"30"`
+}
+
+func main() {
+	server := rpc.NewTCPServer("")
+	server.AddFunction("hello", hello)
+	server.Handle()
+	client := rpc.NewClient(server.URI())
+	var stub *Stub
+	client.UseService(&stub)
+	fmt.Println(stub.Hello("World"))
+	client.Close()
+	server.Close()
+}
+```
+
+这些标记都是各自独立的，可以同时使用多个标记。
