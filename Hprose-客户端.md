@@ -589,3 +589,35 @@ type HelloService struct {
 ```
 
 `userdata` 的设置值是用户自己设置的，它本身没有什么特殊含义，但是用户可以通过它跟 [[Hprose 中间件]]或者 [[Hprose 过滤器]]结合，来实现功能强大的插件。我们在后面介绍 [[Hprose 中间件]]和 [[Hprose 过滤器]]时，会举例介绍它的用法。
+
+# HTTP 客户端特殊设置
+
+基于 net/http 的 hprose 客户端可以转换成 `HTTPClient` 结构体指针，该结构体上有以下特殊设置是 `Client` 接口上没有的，但可以通过 `HTTPClient` 对象指针来进行设置。
+
+## MaxConcurrentRequests 字段
+
+该字段表示最大并发请求数，当并发请求超过该设置之后，后面的请求将会排队等待。该设置默认值为 `10`。
+
+## Transport 字段
+
+该字段是一个匿名字段，类型为 `http.Transport`，你可以通过对它上面的字段进行设置来改变 HTTP 客户端的一些特殊设置。
+
+## Header 字段
+
+用来设置自定义的 HTTP 头信息。
+
+## KeepAlive 方法
+
+返回客户端是否支持 HTTP 持久连接。默认值为 `true`。
+
+## SetKeepAlive 方法
+
+设置客户端是否支持 HTTP 持久连接。
+
+## Compression 方法
+
+返回客户端是否使用压缩传输。默认值为 `false`。
+
+## SetCompression 方法
+
+设置客户端是否使用压缩传输。
