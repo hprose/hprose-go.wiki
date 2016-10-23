@@ -466,4 +466,39 @@ func main() {
 
 ### Simple 字段
 
-该字段表示调用所返回的结果是否为简单数据。简单数据是指：`nil`、数字（包括有符号和无符号的各种长度的整数类型、浮点数类型，`*big.Int`, `*big.Rat`, `*big.Float`）、`bool` 值、字符串、二进制数据、日期时间等基本类型的数据或者不包含引用的数组、slice, map 和结构体对象。当该属性设置为 `true` 时，在进行序列化操作时，将忽略引用处理，加快序列化速度。但如果数据不是简单类型的情况下，将该字段设置为 `true`，可能会因为死循环导致堆栈溢出的错误。简单的讲，用 JSON 可以表示的数据都是简单数据。
+该字段表示调用所返回的结果是否为简单数据。简单数据是指：`nil`、数字（包括有符号和无符号的各种长度的整数类型、浮点数类型，`*big.Int`, `*big.Rat`, `*big.Float`）、`bool` 值、字符串、二进制数据、日期时间等基本类型的数据或者不包含引用的数组、slice, map 和结构体对象。当该字段设置为 `true` 时，在进行序列化操作时，将忽略引用处理，加快序列化速度。但如果数据不是简单类型的情况下，将该字段设置为 `true`，可能会因为死循环导致堆栈溢出的错误。简单的讲，用 JSON 可以表示的数据都是简单数据。
+
+该字段默认值为 `false`，即不使用简单模式序列化请求参数。当使用代理对象调用时，它使用 `simple` 标记来定义，例如：
+
+```go
+package main
+
+import (
+	"fmt"
+
+	"github.com/hprose/hprose-golang/rpc"
+)
+
+func hello(name string) string {
+	return "Hello " + name + "!"
+}
+
+// Stub is ...
+type Stub struct {
+	Hello func(string) (string, error) `simple:"true"`
+}
+
+func main() {
+	server := rpc.NewTCPServer("")
+	server.AddFunction("hello", hello)
+	server.Handle()
+	client := rpc.NewClient(server.URI())
+	var stub *Stub
+	client.UseService(&stub)
+	fmt.Println(stub.Hello("World"))
+	client.Close()
+	server.Close()
+}
+```
+
+服务器端在发布服务时也可以设置服务函数（方法）为 `Simple` 模式，服务器端的设置只影响服务的返回结果，客户端的设置只影响客户端发送的参数，所以这两个设置是独立的，客户端和服务器端不必同时设置，但可以同时设置。
