@@ -590,13 +590,41 @@ type HelloService struct {
 
 `userdata` 的设置值是用户自己设置的，它本身没有什么特殊含义，但是用户可以通过它跟 [[Hprose 中间件]]或者 [[Hprose 过滤器]]结合，来实现功能强大的插件。我们在后面介绍 [[Hprose 中间件]]和 [[Hprose 过滤器]]时，会举例介绍它的用法。
 
-# HTTP 客户端特殊设置
+# HTTP 和 FastHTTP 客户端的共同设置
 
-基于 net/http 的 hprose 客户端可以转换成 `HTTPClient` 结构体指针，该结构体上有以下特殊设置是 `Client` 接口上没有的，但可以通过 `HTTPClient` 对象指针来进行设置。
+## DisableGlobalCookie 全局变量
+
+默认值为 `false`。该设置表示所有客户端是否共享 Cookie 管理器。默认值表示共享。当该变量被设置为 `true` 时，每个客户端会拥有一个独立的 Cookie 管理器。
+
+`HTTPClient` 和 `FastHTTPClient` 结构体指针上定义了如下字段和方法。
 
 ## MaxConcurrentRequests 字段
 
 该字段表示最大并发请求数，当并发请求超过该设置之后，后面的请求将会排队等待。该设置默认值为 `10`。
+
+## Header 字段
+
+用来设置自定义的 HTTP 头信息。
+
+## KeepAlive 方法
+
+返回客户端是否支持 HTTP 持久连接。默认值为 `true`。
+
+## SetKeepAlive 方法
+
+设置客户端是否支持 HTTP 持久连接。
+
+## Compression 方法
+
+返回客户端是否使用压缩传输。默认值为 `false`。
+
+## SetCompression 方法
+
+设置客户端是否使用压缩传输。
+
+# HTTP 客户端特殊设置
+
+`HTTPClient` 结构体指针上还定义了如下特殊字段：
 
 ## Transport 字段
 
@@ -606,54 +634,10 @@ type HelloService struct {
 
 该字段其实是 `Transport` 结构体上的一个字段，它表示最多允许的空闲持久连接数。这里单独拿出来说是因为它的默认值也是 `10`，目的是跟 `MaxConcurrentRequests` 的值一样，在这种情况下，所有的请求都可以通过持久连接发送，可以有效的提高客户端跟服务器的通讯效率。所以当你希望改变 `MaxConcurrentRequests` 设置时，最好保持跟 `MaxIdleConnsPerHost` 设置的一致性。
 
-## Header 字段
-
-用来设置自定义的 HTTP 头信息。
-
-## KeepAlive 方法
-
-返回客户端是否支持 HTTP 持久连接。默认值为 `true`。
-
-## SetKeepAlive 方法
-
-设置客户端是否支持 HTTP 持久连接。
-
-## Compression 方法
-
-返回客户端是否使用压缩传输。默认值为 `false`。
-
-## SetCompression 方法
-
-设置客户端是否使用压缩传输。
-
 # FastHTTP 客户端特殊设置
 
-基于 fasthttp 的 hprose 客户端可以转换成 `FastHTTPClient` 结构体指针，该结构体上有以下特殊设置是 `Client` 接口上没有的，但可以通过 `FastHTTPClient` 对象指针来进行设置。
-
-## MaxConcurrentRequests 字段
-
-该字段表示最大并发请求数，当并发请求超过该设置之后，后面的请求将会排队等待。该设置默认值为 `10`。
+`FastHTTPClient` 结构体指针上还定义了如下特殊字段：
 
 ## Client 字段
 
 该字段是一个匿名字段，类型为 `fasthttp.Client`，你可以通过对它上面的字段进行设置来改变 FastHTTP 客户端的一些特殊设置。
-
-## Header 字段
-
-用来设置自定义的 HTTP 头信息。
-
-## KeepAlive 方法
-
-返回客户端是否支持 HTTP 持久连接。默认值为 `true`。
-
-## SetKeepAlive 方法
-
-设置客户端是否支持 HTTP 持久连接。
-
-## Compression 方法
-
-返回客户端是否使用压缩传输。默认值为 `false`。
-
-## SetCompression 方法
-
-设置客户端是否使用压缩传输。
