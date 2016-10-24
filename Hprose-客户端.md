@@ -658,3 +658,18 @@ type HelloService struct {
 
 用于存取 TLS 配置，跟使用 `TLSClientConfig` 和 `SetTLSClientConfig` 方法存取相同。
 
+## IdleTimeout 方法
+
+返回连接池空闲超时时长。
+
+## SetIdleTimeout 方法
+
+设置连接池空闲超时时长，默认值为 0，表示永不超时，直到客户端关闭。
+
+## MaxPoolSize 方法
+
+返回连接池最大连接数。
+
+## SetMaxPoolSize 方法
+
+设置连接池最大连接数。默认为 `runtime.NumCPU()` 个。
