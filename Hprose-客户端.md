@@ -641,3 +641,20 @@ type HelloService struct {
 ## Client 字段
 
 该字段是一个匿名字段，类型为 `fasthttp.Client`，你可以通过对它上面的字段进行设置来改变 FastHTTP 客户端的一些特殊设置。
+
+# Socket 客户端特殊设置
+
+`TCPClient` 和 `UnixClient` 这两个结构体包含 `SocketClient` 这个匿名字段，因此，`SocketClient` 上的字段和方法都会被继承。
+
+## ReadBuffer 字段
+
+设置与连接相关的操作系统接收缓冲区的大小。当为 0 时，表示不进行设置，使用系统默认值。
+
+## WriteBuffer 字段
+
+设置与连接相关的操作系统发送缓冲区的大小。当为 0 时，表示不进行设置，使用系统默认值。
+
+## TLSConfig 字段
+
+用于存取 TLS 配置，跟使用 `TLSClientConfig` 和 `SetTLSClientConfig` 方法存取相同。
+
