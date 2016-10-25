@@ -130,3 +130,20 @@ Client: Rs12"Hello World!"z
 ```
 >
 
+通过上面的输出，我们就可以清楚的看到 hprose 服务器和客户端之间是如何通讯的了。
+
+# API 介绍
+
+关于 Filter 的 API 有下面几个：
+
+```go
+Filter() Filter
+FilterByIndex(index int) Filter
+SetFilter(filter ...Filter) Client | Service
+AddFilter(filter ...Filter) Client | Service
+RemoveFilterByIndex(index int) Client | Service
+RemoveFilter(filter ...Filter) Client | Service
+```
+
+上面几个 API 中，客户端和服务器相同，返回值标为 `Client | Service` 是指客户端和服务器端返回值不同，客户端返回的是 `Client`，服务器端返回的是 `Service`，目的是为了可以实现链式调用。
+
