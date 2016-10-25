@@ -695,3 +695,15 @@ type HelloService struct {
 ## KeepAlivePeriod 字段
 
 用于设置 keepalive 的周期，超出会断开。默认值为 `0`，表示使用系统默认设置。
+
+# WebSocket 客户端特殊设置
+
+`WebSocketClient` 结构体指针上只有如下两个可设置的字段：
+
+## MaxConcurrentRequests 字段
+
+该字段表示最大并发请求数，当并发请求超过该设置之后，后面的请求将会排队等待。该设置默认值为 `10`。
+
+## Header 字段
+
+用来设置自定义的 HTTP 头信息。
