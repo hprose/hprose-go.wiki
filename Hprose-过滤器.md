@@ -398,7 +398,7 @@ Client takes 64499 ns.
 
 # 协议转换
 
-Hprose 过滤器的功能不止于此，如果你对 Hprose 协议本身有所了解的话，你还可以直接在过滤器中对输入输出数据进行解析转换。
+如果你对 Hprose 协议本身有所了解的话，你还可以直接在 Hprose 过滤器中对输入输出数据进行协议转换。
 
 在 Hprose for PHP 中已经提供了现成的 JSONRPC 的过滤器。使用它，你可以将 Hprose 服务器变身为 Hprose + JSONRPC 双料服务器。也可以将 Hprose 客户端变身为 Hprose + JSONRPC 双料客户端。
 
@@ -469,6 +469,6 @@ Hello World! <nil>
 ```
 >
 
-从运行结果中我们看到，当客户端调用 `Hello1` 方法时，使用的是 JSONRPC 通讯方式，而调用 `Hello2` 方法时，使用的是 Hprose 通讯方式，但是都成功调用了服务器端的同一个 `hello` 方法。
+从运行结果中我们看到，当客户端调用 `Hello1` 方法时，使用的是 JSONRPC 通讯方式，而调用 `Hello2` 方法时，使用的是 Hprose 通讯方式，但是都成功调用了服务器端的同一个 `hello` 方法。当然你还会发现，其实 Hprose 通讯数据量只有 JSONRPC 通讯数据量的一半，所以如果特殊需要，没有必要使用 JSONRPC 来代替 Hprose，Hprose 就是你最好的首选。
 
 Hprose 过滤器的功能就是这么强大，而且不止于此。除了上面这些用法之外，你还可以结合 [[Hprose 服务器事件]]、[[Hprose 中间件]]来实现更为复杂的功能。不过这里就不再继续举例说明了。
