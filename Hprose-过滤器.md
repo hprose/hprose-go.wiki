@@ -371,7 +371,9 @@ func main() {
 	client.AddFilter(StatFilter{"Client"})
 	var helloService *HelloService
 	client.UseService(&helloService)
-	helloService.Hello("World")
+	for i := 0; i < 3; i++ {
+		helloService.Hello("World")
+	}
 	client.Close()
 	server.Close()
 }
@@ -381,11 +383,17 @@ func main() {
 
 >
 ```
-Server takes 42733 ns.
-Client takes 322085 ns.
+Server takes 47303 ns.
+Client takes 315459 ns.
+Server takes 6846 ns.
+Client takes 68138 ns.
+Server takes 5601 ns.
+Client takes 64499 ns.
 ```
 >
 
-在这个程序中，我们看到了 `Context` 的应用方式。当然 `Context` 能做的事情不止于此，后面我们还会看到它的更多功能。
+我们看到后面的调用明显要比第一次调用快的多，这是因为第一次调用涉及到 TCP 连接的建立，以及缓存初始化等操作，一旦这些操作完成了，在接下来就会很快了。
+
+在这个程序中，我们还看到了 `Context` 的应用方式，当然 `Context` 能做的事情不止于此，后面我们还会看到它的更多功能。
 
 # 协议转换
