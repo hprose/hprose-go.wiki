@@ -98,3 +98,64 @@ type sendErrorEvent2 interface {
 该事件在服务端发生错误时触发。
 
 如果在该事件中发生 panic，或者返回非 `nil` 的 `error` 结果。则 panic 的值或者返回的 `error` 值会替代原来的错误信息返回给客户端。
+
+# OnSendHeader 事件
+
+```go
+type sendHeaderEvent interface {
+	OnSendHeader(context *HTTPContext)
+}
+
+type sendHeaderEvent2 interface {
+	OnSendHeader(context *HTTPContext) error
+}
+
+type fastSendHeaderEvent interface {
+	OnSendHeader(context *FastHTTPContext)
+}
+
+type fastSendHeaderEvent2 interface {
+	OnSendHeader(context *FastHTTPContext) error
+}
+```
+如果你是用的是 net/http 服务，你应该从前面两个 `OnSendHeader` 事件中二选一，如果你使用的是 fasthttp 服务，则应该从后面两个 `OnSendHeader` 事件中二选一。
+
+该事件在服务器发送 HTTP 头时触发。
+
+如果在该事件中发生 panic，或者返回非 `nil` 的 `error` 结果，则进入 `OnSendError` 事件，在之后直接返回错误信息给客户端。
+
+# OnAccept 事件
+
+```go
+type acceptEvent interface {
+	OnAccept(context *SocketContext)
+}
+
+type acceptEvent2 interface {
+	OnAccept(context *SocketContext) error
+}
+```
+
+二选一。
+
+该事件在 Socket 服务器接受客户端连接时触发。
+
+如果在该事件中发生 panic，或者返回非 `nil` 的 `error` 结果，则进入 `OnSendError` 事件，并断开跟该客户端的连接。你可以在 `OnSendError` 事件中统一记录日志，但是之后并不会返回错误给客户端，因为客户端已经断开了。
+
+# OnClose 事件
+
+```go
+type closeEvent interface {
+	OnClose(context *SocketContext)
+}
+
+type closeEvent2 interface {
+	OnClose(context *SocketContext) error
+}
+```
+
+选一。
+
+该事件在 Socket 服务器跟客户端之间的连接关闭时触发。
+
+如果在该事件中发生 panic，或者返回非 `nil` 的 `error` 结果，则进入 `OnSendError` 事件，你可以在 `OnSendError` 事件中统一记录日志，但是之后并不会返回错误给客户端，因为客户端已经断开了，所以不会对服务器和客户端有任何影响。
