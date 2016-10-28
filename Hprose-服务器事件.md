@@ -80,3 +80,21 @@ type afterInvokeEvent2 interface {
 参数 `context` 是该调用的上下文参数，
 
 如果在该事件中发生 panic，或者返回非 `nil` 的 `error` 结果，则进入 `OnSendError` 事件。
+
+# OnSendError 事件
+
+```go
+type sendErrorEvent interface {
+	OnSendError(err error, context Context)
+}
+
+type sendErrorEvent2 interface {
+	OnSendError(err error, context Context) error
+}
+```
+
+上面两个事件在实现时，同样根据喜好二选一。
+
+该事件在服务端发生错误时触发。
+
+如果在该事件中发生 panic，或者返回非 `nil` 的 `error` 结果。则 panic 的值或者返回的 `error` 值会替代原来的错误信息返回给客户端。
