@@ -167,7 +167,6 @@ func hello(name string) string {
 	return "Hello " + name + "!"
 }
 
-// HelloService is ...
 type HelloService struct {
 	Hello func(string) (string, error)
 	Hi    func(string) error
@@ -249,3 +248,73 @@ func(
 
 下面我们来看一下 [[Hprose 过滤器]]中的跟踪调试的例子在这里如何实现。
 
+```go
+package main
+
+import (
+	"fmt"
+
+	"github.com/hprose/hprose-golang/rpc"
+)
+
+type logFilter struct {
+	Prompt string
+}
+
+func (lf logFilter) handler(
+	request []byte,
+	context rpc.Context,
+	next rpc.NextFilterHandler) (response []byte, err error) {
+	fmt.Printf("%v: %s\r\n", lf.Prompt, request)
+	response, err = next(request, context)
+	fmt.Printf("%v: %s\r\n", lf.Prompt, response)
+	return
+}
+
+func hello(name string) string {
+	return "Hello " + name + "!"
+}
+
+type HelloService struct {
+	Hello func(string) (string, error)
+}
+
+func main() {
+	server := rpc.NewTCPServer("")
+	server.AddFunction("hello", hello)
+	server.AddBeforeFilterHandler(logFilter{"Server"}.handler)
+	server.Handle()
+	client := rpc.NewClient(server.URI())
+	client.AddBeforeFilterHandler(logFilter{"Client"}.handler)
+	var helloService *HelloService
+	client.UseService(&helloService)
+	helloService.Hello("World")
+	client.Close()
+	server.Close()
+}
+```
+
+执行结果为：
+
+>
+```
+Client: Cs5"Hello"a1{s5"World"}z
+Server: Cs5"Hello"a1{s5"World"}z
+Server: Rs12"Hello World!"z
+Client: Rs12"Hello World!"z
+```
+>
+
+这个结果跟使用 [[Hprose 过滤器]]的例子的结果一样。
+
+但是我们发现，这里使用 [[Hprose 中间件]]要写的代码比起 [[Hprose 过滤器]]更简单，只需要一个方法就可以了。
+
+另外，因为这个例子中，我们没有使用过滤器功能，因此使用 `AddBeforeFilterHandler`（或 `BeforeFilter.Use`）方法或者 AddAfterFilterHandler（或 `AfterFilter.Use`）方法添加中间件处理器效果都是一样的。
+
+但如果我们使用了过滤器的话，那么 `AddBeforeFilterHandler` 添加的中间件处理器的 `request` 数据是未经过过滤器处理的。过滤器的处理操作在 `next` 的最后一环中执行。`next` 返回的响应 `response` 是经过过滤器处理的。
+
+如果某个通过 `AddBeforeFilterHandler` 添加的中间件处理器跳过了 `next` 而直接返回了结果的话，则返回的 `response` 也是未经过过滤器处理的。而且如果某个 `AddBeforeFilterHandler` 添加的中间件处理器跳过了 `next`，不但过滤器不会执行，而且在它之后使用 `AddBeforeFilterHandler` 所添加的中间件处理器也不会执行，`AddAfterFilterHandler` 方法所添加的所有中间件处理器也都不会执行。
+
+而 `AddAfterFilterHandler` 添加的处理器所收到的 `request` 都是经过过滤器处理以后的，但它当中使用 `next` 方法返回的 `response` 是未经过过滤器处理的。
+
+下面，我们在来看一个结合了压缩过滤器和输入输出缓存中间件的例子。
