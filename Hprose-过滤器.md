@@ -217,7 +217,7 @@ func (CompressFilter) OutputFilter(data []byte, context rpc.Context) []byte {
 }
 ```
 
-**size_filter.go
+**size_filter.go**
 ```go
 package main
 
