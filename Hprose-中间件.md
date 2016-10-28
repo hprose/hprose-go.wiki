@@ -331,8 +331,39 @@ import (
 
 	"time"
 
+	"sync"
+
 	"github.com/hprose/hprose-golang/rpc"
 )
+
+type cacheFilter struct {
+	Cache map[string][]byte
+	sync.RWMutex
+}
+
+func (cf *cacheFilter) handler(
+	request []byte,
+	context rpc.Context,
+	next rpc.NextFilterHandler) (response []byte, err error) {
+	if context.GetBool("cache") {
+		var ok bool
+		cf.RLock()
+		if response, ok = cf.Cache[string(request)]; ok {
+			cf.RUnlock()
+			return response, nil
+		}
+		cf.RUnlock()
+		response, err = next(request, context)
+		if err != nil {
+			return
+		}
+		cf.Lock()
+		cf.Cache[string(request)] = response
+		cf.Unlock()
+		return response, nil
+	}
+	return next(request, context)
+}
 
 type sizeFilter struct {
 	Message string
@@ -365,7 +396,7 @@ func (sf statFilter) handler(
 
 // TestService is ...
 type TestService struct {
-	Test func([]int) ([]int, error)
+	Test func([]int) ([]int, error) `userdata:"{\"cache\":true}"`
 }
 
 func main() {
@@ -386,6 +417,7 @@ func main() {
 	client := rpc.NewClient(server.URI())
 	client.AddFilter(CompressFilter{}).
 		AddBeforeFilterHandler(
+			(&cacheFilter{Cache: make(map[string][]byte)}).handler,
 			statFilter{"Client: BeforeFilter"}.handler,
 			sizeFilter{"Client: Compressed"}.handler,
 		).
@@ -400,6 +432,7 @@ func main() {
 		args[i] = i
 	}
 	result, err := testService.Test(args)
+	fmt.Println(len(result), err)
 	fmt.Println(len(result), err)
 	client.Close()
 	server.Close()
@@ -420,7 +453,11 @@ Server: BeforeFilter takes 38 ms.
 Client: Non Compressed response size is 213223
 Client: AfterFilter takes 38 ms.
 Client: Compressed response size is 688881
-Client: BeforeFilter takes 70 ms.
+Client: BeforeFilter takes 69 ms.
+100000 <nil>
 100000 <nil>
 ```
 
+我们可以看到两次的执行结果都出来了，但是中间件的输出内容只有一次。原因就是第二次执行时，缓存中间件将缓存的结果直接返回了。因此后面所有的步骤就都略过了。
+
+通过这个例子，我们可以看出，将 Hprose 中间件和 Hprose 过滤器结合，可以实现非常强大的扩展功能。如果你有什么特殊的需求，直接使用 Hprose 无法实现的话，就考虑一下是否可以添加几个 Hprose 中间件和 Hprose 过滤器吧。
