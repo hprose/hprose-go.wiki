@@ -23,6 +23,8 @@ type ServiceEvent interface{}
 
 这两个事件 TCP 和 Unix Socket 服务器支持。
 
+上面的所有事件，只要你的服务器支持，你都可以实现或者不实现，并且可以任意组合。
+
 下面来分别介绍一下这些事件。
 
 # OnBeforeInvoke 事件
@@ -51,3 +53,30 @@ type beforeInvokeEvent2 interface {
 
 如果在该事件中发生 panic，或者返回非 `nil` 的 `error` 结果，则不再执行服务函数/方法，同时跳过下面的 `OnAfterInvoke` 事件，直接进入 `OnSendError` 事件。
 
+# OnAfterInvoke 事件
+
+```go
+type afterInvokeEvent interface {
+	OnAfterInvoke(name string, args []reflect.Value, byref bool, result []reflect.Value, context Context)
+}
+
+type afterInvokeEvent2 interface {
+	OnAfterInvoke(name string, args []reflect.Value, byref bool, result []reflect.Value, context Context) error
+}
+```
+
+同 `OnBeforeInvoke` 事件一样，对于 `OnAfterInvoke` 事件你也可以实现其中任意一个（但不要两个都实现）。
+
+该事件在调用执行后触发。
+
+参数 `name` 是服务器函数/方法名。
+
+参数 `args` 是调用的参数数组。
+
+参数 `byref` 表示是否是引用参数传递。
+
+参数 `result` 表示调用执行结果，注意，如果服务方法的返回结果最后定义了 `error` 类型的返回结果，该 `error` 类型结果的返回值在 `result` 中并不会包含。
+
+参数 `context` 是该调用的上下文参数，
+
+如果在该事件中发生 panic，或者返回非 `nil` 的 `error` 结果，则进入 `OnSendError` 事件。
