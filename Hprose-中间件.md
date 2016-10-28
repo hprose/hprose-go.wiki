@@ -318,3 +318,109 @@ Client: Rs12"Hello World!"z
 而 `AddAfterFilterHandler` 添加的处理器所收到的 `request` 都是经过过滤器处理以后的，但它当中使用 `next` 方法返回的 `response` 是未经过过滤器处理的。
 
 下面，我们在来看一个结合了压缩过滤器和输入输出缓存中间件的例子。
+
+## 压缩、缓存、计时
+
+压缩我们使用 [[Hprose 过滤器]] 一章中的 [compress_handler.go](https://github.com/hprose/hprose-golang/wiki/Hprose-%E8%BF%87%E6%BB%A4%E5%99%A8#%E5%8E%8B%E7%BC%A9%E4%BC%A0%E8%BE%93)，这里就不列代码了。
+
+```go
+package main
+
+import (
+	"fmt"
+
+	"time"
+
+	"github.com/hprose/hprose-golang/rpc"
+)
+
+type sizeFilter struct {
+	Message string
+}
+
+func (sf sizeFilter) handler(
+	request []byte,
+	context rpc.Context,
+	next rpc.NextFilterHandler) (response []byte, err error) {
+	fmt.Printf("%v request size is %d\r\n", sf.Message, len(request))
+	response, err = next(request, context)
+	fmt.Printf("%v response size is %d\r\n", sf.Message, len(response))
+	return
+}
+
+type statFilter struct {
+	Message string
+}
+
+func (sf statFilter) handler(
+	request []byte,
+	context rpc.Context,
+	next rpc.NextFilterHandler) (response []byte, err error) {
+	start := time.Now()
+	response, err = next(request, context)
+	end := time.Now()
+	fmt.Printf("%v takes %d ms.\r\n", sf.Message, end.Sub(start)/time.Millisecond)
+	return
+}
+
+// TestService is ...
+type TestService struct {
+	Test func([]int) ([]int, error)
+}
+
+func main() {
+	server := rpc.NewTCPServer("")
+	server.AddFunction("test", func(data []int) []int {
+		return data
+	}).
+		AddBeforeFilterHandler(
+			statFilter{"Server: BeforeFilter"}.handler,
+			sizeFilter{"Server: Compressed"}.handler,
+		).
+		AddFilter(CompressFilter{}).
+		AddAfterFilterHandler(
+			statFilter{"Server: AfterFilter"}.handler,
+			sizeFilter{"Server: Non Compressed"}.handler,
+		)
+	server.Handle()
+	client := rpc.NewClient(server.URI())
+	client.AddFilter(CompressFilter{}).
+		AddBeforeFilterHandler(
+			statFilter{"Client: BeforeFilter"}.handler,
+			sizeFilter{"Client: Compressed"}.handler,
+		).
+		AddAfterFilterHandler(
+			statFilter{"Client: AfterFilter"}.handler,
+			sizeFilter{"Client: Non Compressed"}.handler,
+		)
+	var testService *TestService
+	client.UseService(&testService)
+	args := make([]int, 100000)
+	for i := range args {
+		args[i] = i
+	}
+	result, err := testService.Test(args)
+	fmt.Println(len(result), err)
+	client.Close()
+	server.Close()
+}
+```
+
+该程序运行结果为：
+
+```go
+Client: Compressed request size is 688893
+Client: Non Compressed request size is 213244
+Server: Compressed request size is 213244
+Server: Non Compressed request size is 688893
+Server: Non Compressed response size is 688881
+Server: AfterFilter takes 5 ms.
+Server: Compressed response size is 213223
+Server: BeforeFilter takes 38 ms.
+Client: Non Compressed response size is 213223
+Client: AfterFilter takes 38 ms.
+Client: Compressed response size is 688881
+Client: BeforeFilter takes 70 ms.
+100000 <nil>
+```
+
