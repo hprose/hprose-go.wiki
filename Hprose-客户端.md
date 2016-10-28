@@ -197,6 +197,14 @@ SetEvent(ClientEvent)
 
 用于设置客户端事件。
 
+## SetUserData 方法
+
+```go
+SetUserData(userdata map[string]interface{}) Client
+```
+
+设置客户端 `Context` 中的 `UserData` 的初始值。
+
 # 远程调用
 
 ## 通过 Invoke 方法同步调用
