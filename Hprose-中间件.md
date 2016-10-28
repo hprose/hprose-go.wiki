@@ -112,7 +112,11 @@ Hprose 中间件的顺序执行是按照添加的前后顺序执行的，假设�
 调用中间件的形式为：
 
 ```go
-func(name string, args []reflect.Value, context Context, next NextInvokeHandler) (results []reflect.Value, err error) {
+func(
+	name string,
+	args []reflect.Value,
+	context Context,
+	next NextInvokeHandler) (results []reflect.Value, err error) {
 	...
 	results, err = next(name, args, context)
 	...
@@ -215,4 +219,33 @@ Hi([World]) = [] Can't find this method Hi
 >
 
 我们会发现，关于 `Hello` 方法调用的输出是一样的，关于 `Hi` 方法的调用，参数上不太一样。原因是客户端的参数总是跟调用时带入的参数值类型一致的，而在服务器端的参数类型是跟服务器端服务函数/方法的参数定义类型一致，而 `Hi` 方法在服务器并没有定义，因此，在反序列化时，是按照 `interface{}` 类型反序列化的，所以在服务器端看到的是一个 `interface{}` 类型的值。
+
+# 输入输出中间件
+
+输入输出中间件可以完全代替 [[Hprose 过滤器]]。使用输入输出中间件还是使用 [[Hprose 过滤器]]完全看开发者喜好。
+
+输入输出中间件的形式为：
+
+```go
+func(
+	request []byte,
+	context Context,
+	next NextFilterHandler) (response []byte, err error) {
+	...
+	response, err = next(request, context)
+	...
+	return response, err
+```
+
+`request` 是原始请求数据，对于客户端来说它是输出数据，对于服务器端来说，它是输入数据。
+
+`context` 是调用上下文对象。
+
+`next` 表示下一个中间件。通过调用 `next` 将各个中间件串联起来。
+
+`next` 的返回值 `response` 是返回的响应数据。对于客户端来说，它是输入数据。对于服务器端来说，它是输出数据。
+
+## 跟踪调试
+
+下面我们来看一下 [[Hprose 过滤器]]中的跟踪调试的例子在这里如何实现。
 
