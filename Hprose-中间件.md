@@ -441,6 +441,7 @@ func main() {
 
 该程序运行结果为：
 
+>
 ```go
 Client: Compressed request size is 688893
 Client: Non Compressed request size is 213244
@@ -457,6 +458,7 @@ Client: BeforeFilter takes 69 ms.
 100000 <nil>
 100000 <nil>
 ```
+>
 
 我们可以看到两次的执行结果都出来了，但是中间件的输出内容只有一次。原因就是第二次执行时，缓存中间件将缓存的结果直接返回了。因此后面所有的步骤就都略过了。
 
