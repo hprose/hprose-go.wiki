@@ -232,7 +232,7 @@ Invoke(string, []reflect.Value, *InvokeSettings) ([]reflect.Value, error)
 ## 通过 Go 方法异步调用
 
 ```go
-Go(string, []reflect.Value, Callback, *InvokeSettings)
+Go(string, []reflect.Value, *InvokeSettings, Callback)
 ```
 
 其中 `Callback` 定义如下：
